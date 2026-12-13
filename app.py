@@ -1299,7 +1299,7 @@ footer{border-top:1px solid rgba(181,56,42,.14)}
 ::selection{background:rgba(181,56,42,.22)}
 
 /* faint page watermark */
-body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='330' height='190'%3E%3Ctext x='8' y='95' font-size='23' font-weight='700' fill='rgba(181,56,42,0.22)' font-family='PingFang TC,PingFang SC,sans-serif' transform='rotate(-18 150 85)'%3E%E3%80%90%E6%9C%AC%E2%80%A2%E7%AB%99%E2%80%A2%E5%83%85%E2%80%A2%E6%94%B6%E2%80%A2%E9%9B%86%E2%80%A2%E4%B8%8D%E2%80%A2%E6%8F%90%E2%80%A2%E4%BE%9B%E2%80%A2%E6%94%AF%E2%80%A2%E6%8F%B4%E3%80%91%3C/text%3E%3C/svg%3E");background-repeat:repeat}
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='330' height='190'%3E%3Ctext x='8' y='95' font-size='19' font-weight='700' fill='rgba(181,56,42,0.22)' font-family='PingFang TC,PingFang SC,sans-serif' transform='rotate(-18 150 85)'%3E%E3%80%90%E6%9C%AC%E2%80%A2%E7%AB%99%E2%80%A2%E5%83%85%E2%80%A2%E6%94%B6%E2%80%A2%E9%9B%86%E2%80%A2%E4%B8%8D%E2%80%A2%E6%8F%90%E2%80%A2%E4%BE%9B%E2%80%A2%E6%94%AF%E2%80%A2%E6%8F%B4%E3%80%91%3C/text%3E%3C/svg%3E");background-repeat:repeat}
 header,main,footer,.tools,.tabbar{position:relative;z-index:1}
 .tabbar{position:fixed}
 header{position:sticky}
@@ -1521,6 +1521,37 @@ animation:msgpulse 2s infinite}
 @keyframes msgpulse{0%,100%{box-shadow:0 0 0 3px var(--dot-ring,rgba(34,197,94,.18))}
 50%{box-shadow:0 0 0 6px rgba(34,197,94,.05)}}
 
+#msg-fab.shake{animation:msgshake .6s ease-in-out infinite}
+@keyframes msgshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px) rotate(-2deg)}
+75%{transform:translateX(3px) rotate(2deg)}}
+
+#msg-modal>div{width:min(340px,92vw)!important;padding:14px!important;border-radius:14px!important}
+#msg-modal h3{font-size:16px!important;margin-bottom:8px!important}
+#msg-modal input,#msg-modal textarea{padding:7px 10px!important;font-size:13px!important;margin-bottom:6px!important}
+#msg-modal textarea{height:56px}
+#msg-history{max-height:180px;overflow-y:auto;margin-top:10px!important;padding-top:8px!important}
+#msg-modal .btn{padding:7px 16px!important;font-size:13px!important}
+@media(min-width:1025px){#msg-modal>div{width:380px!important}}
+@media(min-width:641px) and (max-width:1024px){#msg-modal>div{width:360px!important}}
+.mini-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:28px}
+.mini-card{justify-content:flex-start}
+.mini-sub{margin-top:auto}
+@media(max-width:640px){.mini-card{height:118px!important}.mini-name{min-height:28px!important}}
+.mini-sub{color:#3d3325!important;font-weight:600}
+@media(max-width:640px){.mini-card{height:112px!important;padding:8px 5px!important}.mini-card img{width:36px!important;height:36px!important}}
+.mini-card{justify-content:center!important}.mini-sub{margin-top:0!important}
+@media(max-width:640px){.mini-card{flex:0 0 96px!important;width:96px!important;height:96px!important;padding:7px 4px!important;gap:2px!important}.mini-card img{width:34px!important;height:34px!important}.mini-name{min-height:24px!important;font-size:11px!important}}
+.mini-row{overflow:hidden!important;justify-content:flex-start!important;animation:miniScroll 40s linear infinite;width:max-content;max-width:none}
+#home-extra{overflow:hidden}
+@keyframes miniScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.mini-row:hover{animation-play-state:paused}
+.mini-row{animation:none!important;overflow-x:auto!important;width:auto;scrollbar-width:none}
+.mini-row{overflow:visible!important;will-change:transform;touch-action:pan-y}
+.mini-card{flex:0 0 96px!important;width:96px!important;height:96px!important;padding:7px 4px!important;gap:2px!important}
+.mini-card img{width:34px!important;height:34px!important}
+.mini-name{min-height:24px!important;font-size:11px!important}
+.mini-row{justify-content:flex-start!important;overflow:visible!important}
+
 """
 
 
@@ -1600,6 +1631,21 @@ def translate_page(text):
 CATEGORY_ICONS = {}
 
 JS = """
+document.addEventListener('DOMContentLoaded',function(){
+document.querySelectorAll('.mini-row').forEach(function(row){
+  let x=0,down=false,startX=0,startOff=0,moved=false;
+  function half(){return row.scrollWidth/2;}
+  function apply(){row.style.transform='translateX('+x+'px)';}
+  function tick(){if(!down){x-=0.5;if(-x>=half())x+=half();apply();}requestAnimationFrame(tick);}
+  requestAnimationFrame(tick);
+  row.addEventListener('pointerdown',function(e){down=true;moved=false;startX=e.clientX;startOff=x;});
+  row.addEventListener('pointermove',function(e){if(down){const d=e.clientX-startX;if(Math.abs(d)>6)moved=true;x=startOff+d;while(-x>=half())x+=half();while(x>0)x-=half();apply();}});
+  ['pointerup','pointercancel'].forEach(function(ev){row.addEventListener(ev,function(){down=false;});});
+  row.addEventListener('click',function(e){if(moved){e.preventDefault();moved=false;}},true);
+});
+});
+
+
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
   try{await navigator.clipboard.writeText(b.dataset.copy);
   const t=b.textContent;b.textContent='已复制 ✓';setTimeout(()=>b.textContent=t,1500);}
@@ -1776,9 +1822,24 @@ async function loadMsgHistory(){const codes=msgCodes();const box=document.getEle
    html+='<div style="padding:7px 0;border-bottom:1px solid rgba(181,56,42,.08)">'+
     '<div>'+d.body.replace(/</g,'&lt;')+'</div>'+
     (d.reply?'<div style="color:#9c2f22;margin-top:3px">↩️ 站长回复：'+
-     d.reply.replace(/</g,'&lt;')+'</div>':'<div style="opacity:.6;margin-top:3px">暂未回复</div>')+'</div>';
+     d.reply.replace(/</g,'&lt;')+'</div>'+
+     '<div style="margin-top:6px;display:flex;gap:6px">'+
+     '<input id="fu-'+c+'" placeholder="继续回复站长…" style="flex:1;padding:7px 10px;border-radius:8px;border:1px solid rgba(181,56,42,.3)">'+
+     '<button class="btn" style="padding:7px 14px" data-code="'+c+'" onclick="followMsg(this.dataset.code)">回复</button></div>'
+     :'<div style="opacity:.6;margin-top:3px">暂未回复</div>')+'</div>';
   }catch(e){}}
- box.innerHTML=html;}
+ box.innerHTML=html;
+ try{const seen=JSON.parse(localStorage.getItem('ipa-msg-seen')||'[]');
+ for(const c of codes){const r=await fetch('/message/check',{method:'POST',
+  headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c})});
+  const d=await r.json();if(r.ok&&d.reply)seen.push(c+':'+d.reply_ts);}
+ localStorage.setItem('ipa-msg-seen',JSON.stringify([...new Set(seen)]));
+ /* badge cleared on fab click only */}catch(e){}}
+async function followMsg(code){const inp=document.getElementById('fu-'+code);
+ const t=inp.value.trim();if(!t)return;
+ const r=await fetch('/message/followup',{method:'POST',
+  headers:{'Content-Type':'application/json'},body:JSON.stringify({code,body:t})});
+ if(r.ok){inp.value='';loadMsgHistory();}else alert('发送失败');}
 async function sendMsg(){const b=document.getElementById('msg-body').value.trim();
  if(!b){alert('留言不能为空');return;}
  const r=await fetch('/message',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -1790,7 +1851,19 @@ async function sendMsg(){const b=document.getElementById('msg-body').value.trim(
  if(r.ok){const codes=msgCodes();codes.push(d.code);
   localStorage.setItem('ipa-msg-codes',JSON.stringify(codes.slice(-10)));
   document.getElementById('msg-body').value='';loadMsgHistory();}}
-document.addEventListener('DOMContentLoaded',loadMsgHistory);
+async function checkMsgBadge(){const codes=msgCodes();if(!codes.length)return;
+ let seen=[];try{seen=JSON.parse(localStorage.getItem('ipa-msg-seen')||'[]');}catch(e){}
+ let n=0;for(const c of codes){try{
+  const r=await fetch('/message/check',{method:'POST',
+   headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c})});
+  const d=await r.json();if(r.ok&&d.reply&&!seen.includes(c+':'+d.reply_ts))n++;
+ }catch(e){}}
+ const b=document.getElementById('msg-badge');
+ if(b){b.style.display=n?'block':'none';b.textContent=n;}
+ const fab=document.getElementById('msg-fab');
+ if(fab)fab.classList.toggle('shake',n>0);}
+document.addEventListener('DOMContentLoaded',()=>{loadMsgHistory();checkMsgBadge();
+ setInterval(checkMsgBadge,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkMsgBadge();});});
 """
 
 
@@ -1948,11 +2021,14 @@ title="@LxinDev 原帖" style="display:inline-block;vertical-align:-3px;margin-l
 </section>
 <footer>{html.escape(SITE_NAME)} · 数据同步自 Telegram 频道 · 只保留每应用最新版</footer>
 
-<button id="msg-fab" title="私信站长" onclick="document.getElementById('msg-modal').style.display='flex';loadMsgHistory()"
+<button id="msg-fab" title="私信站长" onclick="document.getElementById('msg-modal').style.display='flex';this.classList.remove('shake');const bb=document.getElementById('msg-badge');if(bb)bb.style.display='none';loadMsgHistory()"
 style="position:fixed;right:0;top:46%;z-index:90;writing-mode:vertical-rl;
 background:linear-gradient(180deg,#c74334,#9c2f22);color:#fff;border:none;cursor:pointer;
 padding:14px 7px;border-radius:12px 0 0 12px;font-size:13px;font-weight:700;
-box-shadow:-3px 4px 14px rgba(120,40,25,.35)">💬 私信</button>
+box-shadow:-3px 4px 14px rgba(120,40,25,.35)">💬 私信
+<span id="msg-badge" style="display:none;position:absolute;top:-6px;left:-6px;
+background:#e0392b;color:#fff;border-radius:50%;width:18px;height:18px;
+font-size:11px;line-height:18px;text-align:center;font-weight:700;writing-mode:horizontal-tb"></span></button>
 <div id="msg-modal" style="display:none;position:fixed;inset:0;z-index:120;
 background:rgba(40,30,20,.45);align-items:center;justify-content:center;padding:18px">
 <div style="background:#f7f1e5;border-radius:18px;padding:20px;width:min(420px,100%);
@@ -2156,12 +2232,25 @@ class Handler(BaseHTTPRequestHandler):
             return
         _lang_local.lang = "hant"  # 首选繁体
 
+    def _admin_host_ok(self):
+        host = (self.headers.get("Host") or "").split(":")[0].lower()
+        return host.startswith("panel-") or host in ("127.0.0.1", "localhost")
+
     def do_GET(self):
+        _p = urlparse(self.path).path
+        if _p.startswith("/admin") and not self._admin_host_ok():
+            return self.send_bytes(b"404 Not Found", "text/plain", 404)
+        if self._admin_host_ok() and not _p.startswith("/admin") and _p not in ("/favicon.ico",):
+            self.send_response(302)
+            self.send_header("Location", "/admin")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         self._detect_lang()
         try:
             _bp = urlparse(self.path).path
             if not _bp.startswith("/admin"):
-                _bip = (self.headers.get("X-Forwarded-For") or
+                _bip = ((self.headers.get("CF-Connecting-IP") or self.headers.get("X-Forwarded-For")) or
                         self.client_address[0]).split(",")[0].strip()
                 with db() as _bc:
                     _banned = _bc.execute(
@@ -2175,7 +2264,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             _p = urlparse(self.path).path
             if _p in ("/", "/sources") or _p.startswith("/app/"):
-                _ip = (self.headers.get("X-Forwarded-For") or
+                _ip = ((self.headers.get("CF-Connecting-IP") or self.headers.get("X-Forwarded-For")) or
                        self.client_address[0]).split(",")[0].strip()
                 with db() as _c:
                     _c.execute(
@@ -2450,6 +2539,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         u = urlparse(self.path)
+        if u.path.startswith("/admin") and not self._admin_host_ok() and not self.is_admin(parse_qs(u.query)):
+            return self.send_json({"error": "not found"}, 404)
         qs = parse_qs(u.query)
         if u.path in ("/admin/login", "/admin/setup", "/admin/logout"):
             return self.admin_auth_post(u.path)
@@ -2462,7 +2553,7 @@ class Handler(BaseHTTPRequestHandler):
             body = str(data.get("body") or "").strip()[:2000]
             if not body:
                 return self.send_json({"error": "留言不能为空"}, 400)
-            ip = (self.headers.get("X-Forwarded-For") or
+            ip = ((self.headers.get("CF-Connecting-IP") or self.headers.get("X-Forwarded-For")) or
                   self.client_address[0]).split(",")[0].strip()
             with db() as c:
                 recent = c.execute(
@@ -2480,6 +2571,25 @@ class Handler(BaseHTTPRequestHandler):
                      str(data.get("name") or "访客")[:40],
                      str(data.get("contact") or "")[:100], body, ip))
             return self.send_json({"ok": True, "code": code})
+        if u.path == "/message/followup":
+            length = int(self.headers.get("Content-Length") or 0)
+            try:
+                data = json.loads(self.rfile.read(length) or b"{}")
+            except Exception:
+                data = {}
+            code = str(data.get("code") or "").strip()[:16]
+            text = str(data.get("body") or "").strip()[:2000]
+            if not code or not text:
+                return self.send_json({"error": "内容不能为空"}, 400)
+            with db() as c:
+                r = c.execute("SELECT id,body FROM messages WHERE code=?",
+                              (code,)).fetchone()
+                if not r:
+                    return self.send_json({"error": "未找到留言"}, 404)
+                c.execute(
+                    "UPDATE messages SET body=?, is_read=0 WHERE id=?",
+                    (r["body"] + "\n↪️ 追问：" + text, r["id"]))
+            return self.send_json({"ok": True})
         if u.path == "/message/check":
             length = int(self.headers.get("Content-Length") or 0)
             try:
@@ -2823,12 +2933,12 @@ class Handler(BaseHTTPRequestHandler):
                 body += ('<div id="home-extra"><div class="sect"><h2>🆕 最近更新</h2></div>'
                          '<div class="mini-row">' + "".join(
                              mini(r, "v" + html.escape(r["version"] or "-"))
-                             for r in recent) + '</div>')
+                             for r in recent * 2) + '</div>')
             if hot:
                 body += ('<div class="sect"><h2>🔥 下载排行</h2></div>'
                          '<div class="mini-row">' + "".join(
                              mini(r, f'已下载：{r["downloads"]}次')
-                             for r in hot) + '</div></div>')
+                             for r in hot * 2) + '</div></div>')
         body += '<div id="app-content">'
         if not rows:
             body += '<div class="empty">暂无 IPA，等待同步或后台上传。</div></div>'
@@ -2889,7 +2999,7 @@ class Handler(BaseHTTPRequestHandler):
         body = f"""<div class="detail">{icon_html(r)}<div>
 <h2 style="margin:4px 0">{html.escape(r['name'] or '')}</h2>
 <div class="meta">{html.escape(r['bundle_id'] or '')}</div>
-<p class="row"><a class="btn" href="/download/{r['id']}">下载 IPA</a>
+<p class="row"><a class="btn" href="{os.environ.get("DL_BASE", BASE_URL)}/download/{r['id']}">下载 IPA</a>
 <button class="btn ghost" data-copy="{cat_source}">复制订阅源</button>
 </p>
 </div></div>
@@ -2944,7 +3054,7 @@ class Handler(BaseHTTPRequestHandler):
             with db() as c:
                 c.execute("UPDATE apps SET downloads=downloads+1, last_access=? WHERE id=?",
                           (int(time.time()), app_id))
-                _dip = (self.headers.get("X-Forwarded-For") or
+                _dip = ((self.headers.get("CF-Connecting-IP") or self.headers.get("X-Forwarded-For")) or
                         self.client_address[0]).split(",")[0].strip()
                 c.execute(
                     "INSERT INTO download_log(ts,ip,app_id,app_name,ua) "
@@ -2991,7 +3101,7 @@ class Handler(BaseHTTPRequestHandler):
         if not r:
             return self.not_found()
         base = base_url(self)
-        assets = [{"kind": "software-package", "url": f"{base}/download/{r['id']}"}]
+        assets = [{"kind": "software-package", "url": f"{os.environ.get('DL_BASE', base)}/download/{r['id']}"}]
         if r["icon"]:
             assets.append({"kind": "display-image", "url": f"{base}/icon/{r['id']}"})
             assets.append({"kind": "full-size-image", "url": f"{base}/icon/{r['id']}"})
@@ -3023,7 +3133,7 @@ class Handler(BaseHTTPRequestHandler):
             "downloads": r["downloads"], "filename": r["filename"],
             "description": r["description"], "source": r["source"],
             "icon_url": f"{base}/icon/{r['id']}" if r["icon"] else "",
-            "download_url": f"{base}/download/{r['id']}",
+            "download_url": f"{os.environ.get('DL_BASE', base)}/download/{r['id']}",
             "detail_url": f"{base}/app/{r['id']}",
             "category_source_url": f"{base}/source/{CATEGORY_SLUGS.get(cat,'other')}.json",
             "updated_at": r["created_at"],
@@ -3156,7 +3266,7 @@ class Handler(BaseHTTPRequestHandler):
                 "buildVersion": r["build"] or "",
                 "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(r["created_at"])),
                 "localizedDescription": r["description"] or "",
-                "downloadURL": f"{base}/download/{r['id']}",
+                "downloadURL": f"{os.environ.get('DL_BASE', base)}/download/{r['id']}",
                 "size": r["size"],
                 "minOSVersion": r["min_os"] or "",
             })
