@@ -1,0 +1,9 @@
+*.env
+*token*
+*secret*
+*.pem
+*.key
+*.db
+admin-auth.json
+data/
+__pycache__/
