@@ -10,9 +10,9 @@ struct ShareItem: Identifiable {
 final class WebModel: NSObject, ObservableObject {
     @Published var isLoading = true
     @Published var shareItem: ShareItem?
-    @Published var showDownloadDone = false
 
     let webView: WKWebView
+    private var downloadDestination: URL?
 
     override init() {
         let config = WKWebViewConfiguration()
@@ -23,7 +23,6 @@ final class WebModel: NSObject, ObservableObject {
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = true
-        webView.scrollView.contentInsetAdjustmentBehavior = .always
         let refresh = UIRefreshControl()
         refresh.addTarget(self, action: #selector(reload), for: .valueChanged)
         webView.scrollView.refreshControl = refresh
@@ -31,11 +30,24 @@ final class WebModel: NSObject, ObservableObject {
     }
 
     func load(_ url: URL) {
+        // Same-page anchors (search / tools) don't reload in WKWebView;
+        // scroll to the element directly when already on the homepage.
+        if let fragment = url.fragment, !fragment.isEmpty,
+           webView.url?.host == url.host, webView.url?.path == url.path {
+            webView.evaluateJavaScript(
+                "document.getElementById('\(fragment)')?.scrollIntoView({behavior:'smooth'})")
+            return
+        }
         webView.load(URLRequest(url: url))
     }
 
     @objc private func reload() {
         webView.reload()
+    }
+
+    private func finishLoading() {
+        isLoading = false
+        webView.scrollView.refreshControl?.endRefreshing()
     }
 }
 
@@ -45,13 +57,17 @@ extension WebModel: WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        isLoading = false
-        webView.scrollView.refreshControl?.endRefreshing()
+        finishLoading()
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        isLoading = false
-        webView.scrollView.refreshControl?.endRefreshing()
+        finishLoading()
+    }
+
+    func webView(_ webView: WKWebView,
+                 didFailProvisionalNavigation navigation: WKNavigation!,
+                 withError error: Error) {
+        finishLoading()
     }
 
     func webView(_ webView: WKWebView,
@@ -79,6 +95,16 @@ extension WebModel: WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView,
+                 decidePolicyFor navigationResponse: WKNavigationResponse,
+                 decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        if !navigationResponse.canShowMIMEType {
+            decisionHandler(.download)
+        } else {
+            decisionHandler(.allow)
+        }
+    }
+
+    func webView(_ webView: WKWebView,
                  navigationAction: WKNavigationAction,
                  didBecome download: WKDownload) {
         download.delegate = self
@@ -99,19 +125,19 @@ extension WebModel: WKDownloadDelegate {
         let name = suggestedFilename.isEmpty ? "app.ipa" : suggestedFilename
         let dest = FileManager.default.temporaryDirectory.appendingPathComponent(name)
         try? FileManager.default.removeItem(at: dest)
+        downloadDestination = dest
         completionHandler(dest)
     }
 
     func downloadDidFinish(_ download: WKDownload) {
-        if let url = download.progress.fileURL {
+        if let url = downloadDestination {
             shareItem = ShareItem(url: url)
-        } else {
-            showDownloadDone = true
         }
+        downloadDestination = nil
     }
 
     func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
-        showDownloadDone = false
+        downloadDestination = nil
     }
 }
 

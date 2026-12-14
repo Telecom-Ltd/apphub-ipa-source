@@ -59,11 +59,6 @@ struct ContentView: View {
         .sheet(item: $model.shareItem) { item in
             ShareSheet(items: [item.url])
         }
-        .alert("下载完成", isPresented: $model.showDownloadDone) {
-            Button("好", role: .cancel) {}
-        } message: {
-            Text("IPA 已保存，可在分享菜单中用侧载工具打开。")
-        }
     }
 
     private var tabBar: some View {
@@ -100,7 +95,19 @@ struct ContentView: View {
 struct ShareSheet: UIViewControllerRepresentable {
     let items: [Any]
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: items, applicationActivities: nil)
+        let vc = UIActivityViewController(activityItems: items,
+                                          applicationActivities: nil)
+        // iPad presents as a popover and crashes without an anchor.
+        if let pop = vc.popoverPresentationController,
+           let window = UIApplication.shared.connectedScenes
+               .compactMap({ $0 as? UIWindowScene }).first?.keyWindow {
+            pop.sourceView = window
+            pop.sourceRect = CGRect(x: window.bounds.midX,
+                                    y: window.bounds.midY,
+                                    width: 0, height: 0)
+            pop.permittedArrowDirections = []
+        }
+        return vc
     }
     func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
 }
