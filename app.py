@@ -122,13 +122,11 @@ CATEGORY_RULES = [
                  "饿了么", "支付宝", "闲鱼", "得物", "小红书", "外卖", "打车",
                  "滴滴", "高德", "地图", "wps", "office", "notion", "翻译",
                  "词典", "学习", "笔记", "扫描", "pdf", "文档", "网盘"]),
-    ("游戏", ["游戏", "王者", "原神", "和平精英", "game", "模拟器", "gba",
-             "nds", "psp", "街机"]),
 ]
 CATEGORIES = [name for name, _ in CATEGORY_RULES] + ["其他"]
 CATEGORY_SLUGS = {
     "工具与巨魔": "tools", "影音娱乐": "media",
-    "社交聊天": "social", "生活办公": "life", "游戏": "games",
+    "社交聊天": "social", "生活办公": "life",
     "其他": "other",
 }
 SLUG_CATEGORIES = {v: k for k, v in CATEGORY_SLUGS.items()}
@@ -139,6 +137,103 @@ SLUG_CATEGORIES.update({
     "reading": "生活办公", "photo": "生活办公", "shopping": "生活办公",
     "office": "生活办公", "wechat": "社交聊天",
 })
+
+# frontend news section (curated by hand from Jrr's screenshots)
+NEWS = [
+    {
+        "tag": "工具更新", "date": "2026-12-14", "source": "ceoca",
+        "title": "Vehicle v1.1 发布：不再需要 pairing / localdev",
+        "points": [
+            "新增状态栏调整与 hotd0g 支持",
+            "多项与隔空投送相关的机制重新设计",
+            "作者确认支持在 LiveContainer 中使用",
+            "面向 iOS 26–27 的工具箱，iOS 27.0–27.3b1 体验最佳",
+        ],
+        "url": "https://github.com/794pn2s6fh-hub/Vehicle",
+        "link": "GitHub · 794pn2s6fh-hub/Vehicle",
+    },
+    {
+        "tag": "安全资讯", "date": "2026-12-13", "source": "MATH FOURNITY · lostfnm",
+        "title": "hotd0g：iOS 沙箱逃逸零日漏洞被公开",
+        "points": [
+            "影响 iOS 15.0–27.3 RC，恶意 App 可读写其他应用数据与相册照片",
+            "可达范围为 Containers / Media / Library，钥匙串、TCC 与实时健康数据不在范围内",
+            "作者 2026 年 7 月已报告 Apple，五个月未修复后公开",
+            "提醒：只安装可信来源的 IPA，苹果发布修复后及时更新系统",
+        ],
+        "url": "https://github.com/lostfnm/hotd0g",
+        "link": "GitHub · lostfnm/hotd0g",
+    },
+    {
+        "tag": "工具更新", "date": "2026-12-13", "source": "kolbicz",
+        "title": "WQ Files 双逃逸通道：worse_query + hotd0g",
+        "points": [
+            "文件浏览、应用数据管理与缓存清理，覆盖 iOS 15–27，无需越狱",
+            "iOS 26 / 27.0–27.3 beta 1 走 worse_query，其余版本自动切 hotd0g",
+            "worse_query 已被 iOS 27.3 beta 2 修复，hotd0g 在 27.3 RC 仍可用",
+            "hotd0g 无需特殊权限，免费证书已实测 iOS 15.8.8–18 与 iPadOS 27.0.1",
+        ],
+        "url": "https://github.com/kolbicz/WQFiles",
+        "link": "GitHub · kolbicz/WQFiles",
+    },
+    {
+        "tag": "工具更新", "date": "2026-12-13", "source": "huamidev",
+        "title": "Facet：免越狱改状态栏、钱包卡面与图标",
+        "points": [
+            "基于 hotd0g，支持 iOS 16.0–27.3 RC，无需 App Group 与配对文件",
+            "可改运营商、信号格、时钟文字、电量与 Wi-Fi 图标，钱包卡面可换图",
+            "首发后快速迭代至 0.1.10，早期版本有状态栏恢复风险",
+            "提醒：只装最新版，改系统文件前先备份",
+        ],
+        "url": "https://github.com/huami1314/Facet",
+        "link": "GitHub · huami1314/Facet",
+    },
+    {
+        "tag": "安全资讯", "date": "2026-12-12", "source": "rooootdev",
+        "title": "blobswap：又一个 iOS 17.0–27.3 沙箱逃逸",
+        "points": [
+            "hotd0g 公开次日发布的同类逃逸工具，GPL-3.0 开源",
+            "带文件浏览与 PosterBoard 等调试界面",
+            "与 hotd0g 同源思路，系统修复前同类工具会持续出现",
+        ],
+        "url": "https://github.com/rooootdev/blobswap",
+        "link": "GitHub · rooootdev/blobswap",
+    },
+    {
+        "tag": "工具更新", "date": "2026-12-12", "source": "AirBeep",
+        "title": "AirBeep 3.0 接入 hotd0g，免配对静音录音提示音",
+        "points": [
+            "通话录音提示音静音工具，新版改走 hotd0g 通道",
+            "此前需要配对文件与额外设置，现在开箱可用",
+            "hotd0g 公开后首批跟进的工具之一",
+        ],
+        "url": "https://onejailbreak.com/blog/hotd0g-zero-day-sandbox-escape-for-ios-15-0-27-3/",
+        "link": "OneJailbreak 报道",
+    },
+    {
+        "tag": "侧载动态", "date": "2026-12-10", "source": "jkcoxson · FrizzleM",
+        "title": "LocalDevVPN 被 App Store 下架，改走 WireGuard 回环",
+        "points": [
+            "苹果以支持侧载等理由下架 LocalDevVPN，已安装的仍可继续用",
+            "SideInstaller 2.5.0 新增 WireGuard Loopback，无需 LocalDevVPN",
+            "iLoader X 1.7.0 同步跟进，Clash Mi 也可做回环",
+            "提醒：只从官方渠道下载，谨防仿冒站点与带毒分支",
+        ],
+        "url": "https://onejailbreak.com/blog/localdevvpn-removed-form-app-store/",
+        "link": "OneJailbreak 报道",
+    },
+    {
+        "tag": "系统动态", "date": "2026-12-07", "source": "Apple · MacRumors",
+        "title": "iOS 27.3 RC 发布，正式版预计 12 月 14 日前后",
+        "points": [
+            "RC 构建号 24C65，通常与正式版一致",
+            "worse_query 已在 27.3 beta 2 被修复，hotd0g 在 RC 仍可用",
+            "依赖逃逸的工具升级前先确认兼容，勿盲目更新",
+        ],
+        "url": "https://www.macrumors.com/2026/12/09/ios-27-3-whats-new/",
+        "link": "MacRumors 报道",
+    },
+]
 
 
 def classify(name="", filename="", description="", bundle_id=""):
@@ -151,6 +246,22 @@ def classify(name="", filename="", description="", bundle_id=""):
         if any(k in desc for k in keywords):
             return cat
     return "其他"
+
+
+# Games are not collected (owner decision 2026-12-14): no games category or
+# source, and game IPAs are rejected at ingest/register instead of indexed.
+GAME_KEYWORDS = ["游戏", "王者荣耀", "原神", "和平精英", "暗黑", "台球",
+                 "传奇", "手游", "街机", "gba模拟器", "nds模拟器",
+                 "psp模拟器", "游戏模拟器"]
+
+
+def is_game(name="", filename="", description="", bundle_id=""):
+    text = f"{name} {filename} {bundle_id}".lower()
+    if any(k in text for k in GAME_KEYWORDS):
+        return True
+    if re.search(r"(?<![a-z])game(?![a-z])|\.game\.", text):
+        return True
+    return "#游戏" in (description or "")
 
 # ---------------------------------------------------------------- IPA parsing
 def parse_ipa(path: Path):
@@ -220,6 +331,11 @@ def ingest_file(path: Path, meta_extra=None):
     meta = parse_ipa(path)
     if meta is None:
         return "invalid"
+    _extra = meta_extra or {}
+    if is_game(meta["name"], _extra.get("filename") or path.name,
+               _extra.get("description", ""), meta["bundle_id"]):
+        path.unlink(missing_ok=True)
+        return "blocked-game"
     digest = sha256_of(path)
     size = path.stat().st_size
     extra = meta_extra or {}
@@ -308,6 +424,22 @@ def fmt_size(n):
         if n < 1024 or unit == "GB":
             return f"{n:.1f} {unit}" if unit != "B" else f"{int(n)} B"
         n /= 1024
+
+
+def ios_ver(min_os):
+    """Inline supported-iOS label for card info lines, e.g. iOS 15.0+ · ."""
+    return (f'<span class="ios-ver">iOS {html.escape(str(min_os))}+</span><br>'
+            if min_os else "")
+
+
+def ios_short(min_os):
+    """Compact supported-iOS label for mini cards, e.g. iOS 15+."""
+    if not min_os:
+        return ""
+    v = str(min_os)
+    if v.endswith(".0"):
+        v = v[:-2]
+    return f"iOS{v}+"
 
 
 def fmt_date(ts):
@@ -467,9 +599,9 @@ img{max-width:100%}
 .tabbar a{flex:1}
 @media(min-width:901px){
   .hwrap,main,.tools{max-width:1180px}
-  .grid{grid-template-columns:repeat(4,1fr)}
-  .srcgrid{grid-template-columns:repeat(3,1fr)}
-  .toolgrid{grid-template-columns:repeat(4,1fr)}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .srcgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .toolgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .hero h1{font-size:44px}
 }
 @media(min-width:641px) and (max-width:900px){
@@ -489,7 +621,7 @@ img{max-width:100%}
   .hero p{font-size:14px}
   .search{flex-direction:column}
   .search .btn{width:100%;padding:13px}
-  .stats{grid-template-columns:repeat(3,1fr);gap:8px}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .stat{padding:9px 10px;font-size:11.5px}
   .stat b{font-size:16px}
   .chip{white-space:nowrap}
@@ -1024,7 +1156,7 @@ body.dark .search input{background:rgba(38,34,30,.92)!important}
 .card .meta{font-size:12px;line-height:1.65;word-break:break-all}
 @media(min-width:901px){.grid{grid-template-columns:repeat(6,1fr)}}
 @media(min-width:641px) and (max-width:900px){
-.grid{grid-template-columns:repeat(3,1fr)}}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
 
 /* card: icon+name left, info right */
@@ -1047,7 +1179,7 @@ text-align:center;min-width:0}
 .card-info{font-size:11.5px;line-height:1.55}
 .card-info .tag{font-size:10.5px;padding:1px 7px}
 @media(min-width:901px){.grid{grid-template-columns:repeat(7,1fr)}}
-@media(min-width:641px) and (max-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:641px) and (max-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* live green dot top-right */
 #live-dot{width:10px;height:10px;border-radius:50%;background:#22c55e;flex:none;
@@ -1430,14 +1562,14 @@ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hi
 .mini-sub{font-size:10.5px;color:#8a7a63}
 
 @media(max-width:640px){.chips{display:grid!important;grid-auto-flow:row!important;
-grid-template-rows:none!important;grid-template-columns:repeat(3,1fr)!important;
+grid-template-rows:none!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
 overflow:visible!important;gap:8px!important}
 .chip{text-align:center;white-space:nowrap;padding:9px 4px!important;font-size:13.5px!important}}
 
 @media(max-width:640px){.chips{gap:6px!important}
 .chip{padding:6px 2px!important;font-size:12px!important;border-radius:999px!important}}
 
-@media(max-width:640px){.chips{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}
+@media(max-width:640px){.chips{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
 .chip{padding:7px 1px!important;font-size:11.5px!important}}
 .mini-card{flex:0 0 92px!important;width:92px;height:118px;box-sizing:border-box;
 justify-content:flex-start}
@@ -1551,6 +1683,41 @@ animation:msgpulse 2s infinite}
 .mini-card img{width:34px!important;height:34px!important}
 .mini-name{min-height:24px!important;font-size:11px!important}
 .mini-row{justify-content:flex-start!important;overflow:visible!important}
+.tag.ios{background:#dbe7f5;color:#1d4e79;font-weight:700}
+.mini-sub{font-size:9.5px!important;letter-spacing:-.2px}
+.ios-ver{color:#1d4e79;font-weight:700}
+.card{height:124px!important}
+.news-grid{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;padding:2px 2px 12px;
+scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.news-grid::-webkit-scrollbar{display:none}
+.news-card{flex:0 0 262px;scroll-snap-align:start;display:flex;flex-direction:column;
+background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,.45));
+border:1px solid rgba(255,255,255,.8);border-top:3px solid #b5382a;border-radius:14px;
+padding:11px 13px 10px;box-shadow:0 4px 14px rgba(156,47,34,.10),inset 0 1px 0 rgba(255,255,255,.9)}
+.news-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.news-tag{background:linear-gradient(90deg,#c65a4a,#b5382a);color:#fff;font-size:10.5px;
+font-weight:700;border-radius:999px;padding:1px 8px;letter-spacing:.5px}
+.news-date{font-size:11px;color:#6b5a44;font-weight:600}
+.news-card h3{margin:0 0 6px;font-size:14.5px;line-height:1.38;color:#2e2620;
+display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.news-card ul{margin:0 0 8px;padding-left:15px}
+.news-card li{font-size:12px;line-height:1.55;color:#4a3f30;
+display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.news-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;
+border-top:1px dashed rgba(181,56,42,.25);padding-top:7px}
+.news-src{font-size:11px;color:#6b5a44;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.news-link{font-size:11.5px;font-weight:700;color:#9c2f22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64%}
+@media(max-width:640px){.news-card{flex-basis:248px;padding:10px 12px 9px}
+.news-card h3{font-size:14px}.news-card li{font-size:11.5px}}
+@media(min-width:641px) and (max-width:1024px){.news-grid{display:block;columns:3;
+column-gap:10px;overflow:visible;padding-bottom:4px}
+.news-card{flex:none;min-width:0;break-inside:avoid;margin-bottom:10px}}
+@media(min-width:1025px){.news-grid{display:block;columns:4;column-gap:10px;
+overflow:visible;padding-bottom:4px}
+.news-card{flex:none;min-width:0;break-inside:avoid;margin-bottom:10px}}
+.tool-name{font-size:11.5px;font-weight:650;color:#3d3325;white-space:nowrap}
+.toolgrid{gap:18px}
+@media(max-width:640px){.toolgrid{gap:6px}.tool-name{font-size:10px;letter-spacing:-.3px}}
 
 """
 
@@ -1578,16 +1745,59 @@ I18N = {
         "累计下载": "累計下載", "分类源": "分類源", "复制导入侧载工具": "複製匯入側載工具",
         "全部": "全部", "查看全部": "查看全部", "订阅源": "訂閱源",
         "工具与巨魔": "工具與巨魔", "影音娱乐": "影音娛樂", "社交聊天": "社交聊天",
-        "生活办公": "生活辦公", "游戏": "遊戲", "其他": "其他",
+        "生活办公": "生活辦公", "其他": "其他",
         "已缓存": "已快取", "版本": "版本", "下载": "下載", "下载 IPA": "下載 IPA",
         "复制": "複製", "合集": "合集", "工具": "工具",
         "数据来源频道": "資料來源頻道", "侧载工具直达": "側載工具直達",
         "数据同步自 Telegram 频道": "資料同步自 Telegram 頻道",
         "只保留每应用最新版": "只保留每應用最新版",
+        "本站仅供学习交流 · 内容来自网络，如有侵权请联系删除": "本站僅供學習交流 · 內容來自網絡，如有侵權請聯繫刪除",
         "全部订阅源": "全部訂閱源", "个应用": "個應用",
-        "大小": "大小", "最低系统": "最低系統", "上架日期": "上架日期",
+        "大小": "大小", "最低系统": "最低系統", "次下载": "次下載", "上架日期": "上架日期",
         "下载次数": "下載次數", "分类": "分類", "应用介绍（点击展开）": "應用介紹（點擊展開）",
         "同分类应用": "同分類應用", "最近更新": "最近更新", "下载排行": "下載排行", "查看": "查看",
+        "资讯": "資訊", "工具更新": "工具更新", "安全资讯": "安全資訊", "来源：": "來源：",
+        "iOS 工具与安全动态": "iOS 工具與安全動態",
+        "Vehicle v1.1 发布：不再需要 pairing / localdev": "Vehicle v1.1 發布：不再需要 pairing / localdev",
+        "新增状态栏调整与 hotd0g 支持": "新增狀態欄調整與 hotd0g 支援",
+        "多项与隔空投送相关的机制重新设计": "多項與隔空投送相關的機制重新設計",
+        "作者确认支持在 LiveContainer 中使用": "作者確認支援在 LiveContainer 中使用",
+        "面向 iOS 26–27 的工具箱，iOS 27.0–27.3b1 体验最佳": "面向 iOS 26–27 的工具箱，iOS 27.0–27.3b1 體驗最佳",
+        "hotd0g：iOS 沙箱逃逸零日漏洞被公开": "hotd0g：iOS 沙箱逃逸零日漏洞被公開",
+        "影响 iOS 15.0–27.3 RC，恶意 App 可读写其他应用数据与相册照片": "影響 iOS 15.0–27.3 RC，惡意 App 可讀寫其他應用數據與相冊照片",
+        "可达范围为 Containers / Media / Library，钥匙串、TCC 与实时健康数据不在范围内": "可達範圍為 Containers / Media / Library，鑰匙串、TCC 與實時健康數據不在範圍內",
+        "作者 2026 年 7 月已报告 Apple，五个月未修复后公开": "作者 2026 年 7 月已報告 Apple，五個月未修復後公開",
+        "提醒：只安装可信来源的 IPA，苹果发布修复后及时更新系统": "提醒：只安裝可信來源的 IPA，蘋果發布修復後及時更新系統",
+        "侧载动态": "側載動態",
+        "系统动态": "系統動態",
+        "WQ Files 双逃逸通道：worse_query + hotd0g": "WQ Files 雙逃逸通道：worse_query + hotd0g",
+        "文件浏览、应用数据管理与缓存清理，覆盖 iOS 15–27，无需越狱": "檔案瀏覽、應用數據管理與緩存清理，覆蓋 iOS 15–27，無需越獄",
+        "iOS 26 / 27.0–27.3 beta 1 走 worse_query，其余版本自动切 hotd0g": "iOS 26 / 27.0–27.3 beta 1 走 worse_query，其餘版本自動切 hotd0g",
+        "worse_query 已被 iOS 27.3 beta 2 修复，hotd0g 在 27.3 RC 仍可用": "worse_query 已被 iOS 27.3 beta 2 修復，hotd0g 在 27.3 RC 仍可用",
+        "hotd0g 无需特殊权限，免费证书已实测 iOS 15.8.8–18 与 iPadOS 27.0.1": "hotd0g 無需特殊權限，免費證書已實測 iOS 15.8.8–18 與 iPadOS 27.0.1",
+        "Facet：免越狱改状态栏、钱包卡面与图标": "Facet：免越獄改狀態欄、錢包卡面與圖標",
+        "基于 hotd0g，支持 iOS 16.0–27.3 RC，无需 App Group 与配对文件": "基於 hotd0g，支援 iOS 16.0–27.3 RC，無需 App Group 與配對檔案",
+        "可改运营商、信号格、时钟文字、电量与 Wi-Fi 图标，钱包卡面可换图": "可改運營商、信號格、時鐘文字、電量與 Wi-Fi 圖標，錢包卡面可換圖",
+        "首发后快速迭代至 0.1.10，早期版本有状态栏恢复风险": "首發後快速迭代至 0.1.10，早期版本有狀態欄恢復風險",
+        "提醒：只装最新版，改系统文件前先备份": "提醒：只裝最新版，改系統檔案前先備份",
+        "blobswap：又一个 iOS 17.0–27.3 沙箱逃逸": "blobswap：又一個 iOS 17.0–27.3 沙箱逃逸",
+        "hotd0g 公开次日发布的同类逃逸工具，GPL-3.0 开源": "hotd0g 公開次日發布的同類逃逸工具，GPL-3.0 開源",
+        "带文件浏览与 PosterBoard 等调试界面": "帶檔案瀏覽與 PosterBoard 等調試介面",
+        "与 hotd0g 同源思路，系统修复前同类工具会持续出现": "與 hotd0g 同源思路，系統修復前同類工具會持續出現",
+        "AirBeep 3.0 接入 hotd0g，免配对静音录音提示音": "AirBeep 3.0 接入 hotd0g，免配對靜音錄音提示音",
+        "通话录音提示音静音工具，新版改走 hotd0g 通道": "通話錄音提示音靜音工具，新版改走 hotd0g 通道",
+        "此前需要配对文件与额外设置，现在开箱可用": "此前需要配對檔案與額外設定，現在開箱可用",
+        "hotd0g 公开后首批跟进的工具之一": "hotd0g 公開後首批跟進的工具之一",
+        "LocalDevVPN 被 App Store 下架，改走 WireGuard 回环": "LocalDevVPN 被 App Store 下架，改走 WireGuard 回環",
+        "苹果以支持侧载等理由下架 LocalDevVPN，已安装的仍可继续用": "蘋果以支援側載等理由下架 LocalDevVPN，已安裝的仍可繼續用",
+        "SideInstaller 2.5.0 新增 WireGuard Loopback，无需 LocalDevVPN": "SideInstaller 2.5.0 新增 WireGuard Loopback，無需 LocalDevVPN",
+        "iLoader X 1.7.0 同步跟进，Clash Mi 也可做回环": "iLoader X 1.7.0 同步跟進，Clash Mi 也可做回環",
+        "提醒：只从官方渠道下载，谨防仿冒站点与带毒分支": "提醒：只從官方渠道下載，謹防仿冒站點與帶毒分支",
+        "iOS 27.3 RC 发布，正式版预计 12 月 14 日前后": "iOS 27.3 RC 發布，正式版預計 12 月 14 日前後",
+        "RC 构建号 24C65，通常与正式版一致": "RC 構建號 24C65，通常與正式版一致",
+        "依赖逃逸的工具升级前先确认兼容，勿盲目更新": "依賴逃逸的工具升級前先確認兼容，勿盲目更新",
+        "OneJailbreak 报道": "OneJailbreak 報道",
+        "MacRumors 报道": "MacRumors 報道",
         "暂无 IPA，等待同步或后台上传。": "暫無 IPA，等待同步或後台上傳。",
         "首页": "首頁", "详情": "詳情", "上一页": "上一頁", "下一页": "下一頁",
     },
@@ -1599,16 +1809,19 @@ I18N = {
         "累计下载": "Downloads", "分类源": "Sources", "复制导入侧载工具": "Copy into sideload tools",
         "全部": "All", "查看全部": "View all", "订阅源": "Source",
         "工具与巨魔": "Tools & TrollStore", "影音娱乐": "Media", "社交聊天": "Social",
-        "生活办公": "Life & Office", "游戏": "Games", "其他": "Other",
+        "生活办公": "Life & Office", "其他": "Other",
         "已缓存": "Cached", "版本": "Version", "下载": "Downloads", "下载 IPA": "Download IPA",
         "复制": "Copy", "合集": "Home", "工具": "Tools",
         "数据来源频道": "Source Channels", "侧载工具直达": "Sideload Tools",
         "数据同步自 Telegram 频道": "Synced from Telegram channels",
         "只保留每应用最新版": "Latest version only",
+        "本站仅供学习交流 · 内容来自网络，如有侵权请联系删除": "For study purposes only · Content from the web, contact us for removal",
         "全部订阅源": "All Sources", "个应用": "apps",
-        "大小": "Size", "最低系统": "Min iOS", "上架日期": "Added",
+        "大小": "Size", "最低系统": "Min iOS", "及以上": "and later", "次下载": " downloads", "上架日期": "Added",
         "下载次数": "Downloads", "分类": "Category", "应用介绍（点击展开）": "About (tap to expand)",
         "同分类应用": "More in category", "最近更新": "Recently Updated", "下载排行": "Top Downloads", "查看": "View",
+        "资讯": "News", "工具更新": "Tool Update", "安全资讯": "Security", "来源：": "Source: ", "侧载动态": "Sideloading", "系统动态": "iOS Update",
+        "iOS 工具与安全动态": "iOS tools & security",
         "暂无 IPA，等待同步或后台上传。": "No IPA yet, waiting for sync.",
         "首页": "Home", "详情": "Details", "上一页": "Prev", "下一页": "Next", "已下载：": "Downloads: ", "次": "", "个": "", "语言": "Language", "iOS 专属": "iOS Only", "已快取": "Cached",
     },
@@ -1725,8 +1938,8 @@ const card=a=>`<a class="card reveal in" href="/app/${a.id}">
 <div class="card-left">${a.icon_url?`<img src="${a.icon_url}" alt="">`:`<div class="ph">${esc((a.name||'?')[0].toUpperCase())}</div>`}
 <h3>${esc(a.name)}</h3></div><div class="meta card-info">
 <span class="tag">${esc(a.category)}</span>${a.cached?'<span class="tag ok">已缓存</span>':''}<br>
-版本 ${esc(a.version||'-')} · ${fmtSize(a.size)}<br>
-已下载：${a.downloads}次</div></a>`;
+版本 ${esc(a.version||'-')}<br>${fmtSize(a.size)}<br>
+${a.min_os?`<span class="ios-ver">iOS ${esc(a.min_os)}+</span><br>`:''}已下载：${a.downloads}次</div></a>`;
 let page=1,currentCat=null,currentQ='',total=0;
 const perPage=()=>innerWidth>=901?24:(innerWidth>=641?20:12);
 function pagerHTML(pages){
@@ -1942,7 +2155,28 @@ def turnstile_ok(token):
         return False
 
 
-def page(title, body, splash=True, chrome=True):
+def news_html():
+    if not NEWS:
+        return ""
+    cards = "".join(
+        '<article class="news-card"><div class="news-meta">'
+        f'<span class="news-tag">{html.escape(n["tag"])}</span>'
+        f'<span class="news-date">{html.escape(n["date"])}</span></div>'
+        f'<h3>{html.escape(n["title"])}</h3><ul>'
+        + "".join(f'<li>{html.escape(pt)}</li>' for pt in n["points"])
+        + '</ul><div class="news-foot">'
+        f'<span class="news-src">来源：{html.escape(n["source"])}</span>'
+        f'<a class="news-link" href="{html.escape(n["url"])}" '
+        f'target="_blank" rel="noopener">{html.escape(n["link"])} →</a>'
+        '</div></article>'
+        for n in NEWS)
+    return ('<main style="padding-top:0;padding-bottom:6px">'
+            '<div class="sect"><h2>📰 资讯</h2>'
+            '<span class="meta">iOS 工具与安全动态</span></div>'
+            f'<div class="news-grid">{cards}</div></main>')
+
+
+def page(title, body, splash=True, chrome=True, news=False):
     splash_html = ""  # sakura splash removed
     scene = random.choice(["bamboo", "plum", "pine"])
     return f"""<!doctype html><html lang="zh-CN"
@@ -1995,17 +2229,20 @@ addEventListener('scroll',function(){{paintTheme();}},{{passive:true,once:true}}
 <span class="langmenu" id="lang-menu"><a href="/lang/zh">简体中文</a>
 <a href="/lang/hant">繁體中文</a><a href="/lang/en">English</a></span></span><button id="theme-toggle" title="切换深色/普通模式" onclick="toggleTheme()">🌙</button></div></header>
 <main>{body}</main>
+{news_html() if news else ""}
 <section class="tools" id="tools">
 <div class="tools-title" id="sideload-tools" style="scroll-margin-top:80px">侧载工具直达</div>
 <div class="toolgrid">
 <a class="tool" href="https://github.com/opa334/TrollStore" target="_blank" rel="noopener" title="TrollStore 巨魔">
-<img src="/static/tools/trollstore.jpg" alt="TrollStore"></a>
+<img src="/static/tools/trollstore.jpg" alt="TrollStore"><span class="tool-name">TrollStore</span></a>
 <a class="tool" href="https://altstore.io" target="_blank" rel="noopener" title="AltStore">
-<img src="/static/tools/altstore.png" alt="AltStore"></a>
+<img src="/static/tools/altstore.png" alt="AltStore"><span class="tool-name">AltStore</span></a>
+<a class="tool" href="https://sideinstaller.net" target="_blank" rel="noopener" title="SideInstaller">
+<img src="/static/tools/sideinstaller.png" alt="SideInstaller"><span class="tool-name">SideInstaller</span></a>
 <a class="tool" href="https://sidestore.io" target="_blank" rel="noopener" title="SideStore">
-<img src="/static/tools/sidestore.jpg" alt="SideStore"></a>
+<img src="/static/tools/sidestore.jpg" alt="SideStore"><span class="tool-name">SideStore</span></a>
 <a class="tool" href="https://github.com/LiveContainer/LiveContainer" target="_blank" rel="noopener" title="LiveContainer">
-<img src="/static/tools/livecontainer.png" alt="LiveContainer"></a>
+<img src="/static/tools/livecontainer.png" alt="LiveContainer"><span class="tool-name">LiveContainer</span></a>
 </div>
 <div class="tools-title" style="margin-top:22px">数据来源频道</div>
 <div class="toolgrid" style="gap:10px">
@@ -2019,7 +2256,7 @@ addEventListener('scroll',function(){{paintTheme();}},{{passive:true,once:true}}
 title="@LxinDev 原帖" style="display:inline-block;vertical-align:-3px;margin-left:2px"><svg width="17" height="17" style="vertical-align:-3px" fill="#229ED9" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a>
 </div>
 </section>
-<footer>{html.escape(SITE_NAME)} · 数据同步自 Telegram 频道 · 只保留每应用最新版</footer>
+<footer>{html.escape(SITE_NAME)} · 数据同步自 Telegram 频道 · 只保留每应用最新版<br>本站仅供学习交流 · 内容来自网络，如有侵权请联系删除</footer>
 
 <button id="msg-fab" title="私信站长" onclick="document.getElementById('msg-modal').style.display='flex';this.classList.remove('shake');const bb=document.getElementById('msg-badge');if(bb)bb.style.display='none';loadMsgHistory()"
 style="position:fixed;right:0;top:46%;z-index:90;writing-mode:vertical-rl;
@@ -2240,7 +2477,11 @@ class Handler(BaseHTTPRequestHandler):
         _p = urlparse(self.path).path
         if _p.startswith("/admin") and not self._admin_host_ok():
             return self.send_bytes(b"404 Not Found", "text/plain", 404)
-        if self._admin_host_ok() and not _p.startswith("/admin") and _p not in ("/favicon.ico",):
+        if (self._admin_host_ok() and not _p.startswith("/admin")
+                and _p not in ("/favicon.ico",)
+                # admin app list loads via the public API same-origin
+                and not (_p.startswith("/api/")
+                         and self.is_admin(parse_qs(urlparse(self.path).query)))):
             self.send_response(302)
             self.send_header("Location", "/admin")
             self.send_header("Content-Length", "0")
@@ -2779,6 +3020,10 @@ class Handler(BaseHTTPRequestHandler):
         bundle = data.get("bundle_id") or ""
         if not bundle:
             return self.send_json({"error": "bundle_id required"}, 400)
+        if data.get("category") == "游戏" or is_game(
+                data.get("name"), data.get("filename"),
+                data.get("description"), bundle):
+            return self.send_json({"status": "blocked-game"})
         import base64 as _b64
         now = int(time.time())
         with _lock, db() as c:
@@ -2878,7 +3123,7 @@ class Handler(BaseHTTPRequestHandler):
         cat = {"工具與巨魔": "工具与巨魔", "影音娛樂": "影音娱乐",
                "生活辦公": "生活办公", "Tools & TrollStore": "工具与巨魔",
                "Media": "影音娱乐", "Social": "社交聊天",
-               "Life & Office": "生活办公", "Games": "游戏",
+               "Life & Office": "生活办公",
                "Other": "其他"}.get(cat, cat)
         with db() as c:
             counts = {r["category"] or "其他": r["n"] for r in c.execute(
@@ -2929,28 +3174,30 @@ class Handler(BaseHTTPRequestHandler):
                         f'{icon_html(r)}<span class="mini-name">'
                         f'{html.escape(r["name"] or "")}</span>'
                         f'<span class="mini-sub">{sub}</span></a>')
+            body += '<div id="home-extra">'
             if recent:
-                body += ('<div id="home-extra"><div class="sect"><h2>🆕 最近更新</h2></div>'
+                body += ('<div class="sect"><h2>🆕 最近更新</h2></div>'
                          '<div class="mini-row">' + "".join(
-                             mini(r, "v" + html.escape(r["version"] or "-"))
+                             mini(r, "v" + html.escape(r["version"] or "-") + ("·" + ios_short(r["min_os"]) if r["min_os"] else ""))
                              for r in recent * 2) + '</div>')
             if hot:
                 body += ('<div class="sect"><h2>🔥 下载排行</h2></div>'
                          '<div class="mini-row">' + "".join(
-                             mini(r, f'已下载：{r["downloads"]}次')
-                             for r in hot * 2) + '</div></div>')
+                             mini(r, f'{r["downloads"]}次下载' + ("·" + ios_short(r["min_os"]) if r["min_os"] else ""))
+                             for r in hot * 2) + '</div>')
+            body += '</div>'
         body += '<div id="app-content">'
         if not rows:
             body += '<div class="empty">暂无 IPA，等待同步或后台上传。</div></div>'
-            return self.send_bytes(page("首页", body))
+            return self.send_bytes(page("首页", body, news=not q and not cat))
 
         def card(r):
             return f"""<a class="card" href="/app/{r['id']}">
 <div class="card-left">{icon_html(r)}<h3>{html.escape(r['name'] or '')}</h3></div>
 <div class="meta card-info">
 <span class="tag">{html.escape(r['category'] or '其他')}</span>{'<span class="tag ok">已缓存</span>' if r['stored'] else ''}<br>
-版本 {html.escape(r['version'] or '-')} · {fmt_size(r['size'])}<br>
-已下载：{r['downloads']}次</div></a>"""
+版本 {html.escape(r['version'] or '-')}<br>{fmt_size(r['size'])}<br>
+{ios_ver(r['min_os'])}已下载：{r['downloads']}次</div></a>"""
 
         if q or cat:
             title = f"搜索：{q}" if q else cat
@@ -2979,7 +3226,7 @@ class Handler(BaseHTTPRequestHandler):
                          f'订阅源</a></span></div>'
                          f'<div class="grid">{"".join(card(r) for r in shown)}</div>')
         body += '</div>'
-        self.send_bytes(page("首页", body))
+        self.send_bytes(page("首页", body, news=not q and not cat))
 
     def detail(self, app_id):
         with db() as c:
@@ -3006,14 +3253,14 @@ class Handler(BaseHTTPRequestHandler):
 <table>
 <tr><td>版本</td><td>{html.escape(r['version'] or '-')} ({html.escape(r['build'] or '-')})</td></tr>
 <tr><td>大小</td><td>{fmt_size(r['size'])}</td></tr>
-<tr><td>最低系统</td><td>iOS {html.escape(r['min_os'] or '-')}</td></tr>
+<tr><td>最低系统</td><td>{'iOS ' + html.escape(r['min_os']) + ' 及以上' if r['min_os'] else '-'}</td></tr>
 <tr><td>上架日期</td><td>{fmt_date(r['created_at'])}</td></tr>
 <tr><td>下载次数</td><td>{r['downloads']}</td></tr>
 <tr><td>分类</td><td><a href="/?cat={quote(r['category'] or '其他')}">{html.escape(r['category'] or '其他')}</a></td></tr>
 </table>
 {desc_html(r['description'])}
 {f'<div class="sect"><h2>同分类应用</h2><span class="meta"><a href="/?cat={quote(cat)}">查看{cat}全部 →</a></span></div><div class="grid">' + ''.join(
-    f'<a class="card" href="/app/{x["id"]}"><div class="card-left">{icon_html(x)}<h3>{html.escape(x["name"] or "")}</h3></div><div class="meta card-info">版本 {html.escape(x["version"] or "-")}<br>{fmt_size(x["size"])}<br>已下载：{x["downloads"]}次</div></a>'
+    f'<a class="card" href="/app/{x["id"]}"><div class="card-left">{icon_html(x)}<h3>{html.escape(x["name"] or "")}</h3></div><div class="meta card-info">版本 {html.escape(x["version"] or "-")}<br>{fmt_size(x["size"])}<br>{ios_ver(x["min_os"])}已下载：{x["downloads"]}次</div></a>'
     for x in related) + '</div>' if related else ''}"""
         self.send_bytes(page(r["name"] or "详情", body))
 
@@ -3145,7 +3392,7 @@ class Handler(BaseHTTPRequestHandler):
         cat = {"工具與巨魔": "工具与巨魔", "影音娛樂": "影音娱乐",
                "生活辦公": "生活办公", "Tools & TrollStore": "工具与巨魔",
                "Media": "影音娱乐", "Social": "社交聊天",
-               "Life & Office": "生活办公", "Games": "游戏",
+               "Life & Office": "生活办公",
                "Other": "其他"}.get(cat, cat)
         sort = qs.get("sort", ["new"])[0]
         page_no = max(1, int(qs.get("page", ["1"])[0] or 1))
@@ -3366,17 +3613,58 @@ document.getElementById('auth-form').onsubmit=async e=>{{
         if not self.is_admin(qs):
             return self.admin_login_page()
         super_js = "true" if self.is_super(qs) else "false"
-        body = f"""<script>const IS_SUPER={super_js};</script>""" + """<div class="sect"><h2>🛠 后台管理</h2>
+        body = f"""<script>const IS_SUPER={super_js};</script>""" + """<style>
+/* compact admin layout */
+main{padding-top:14px}
+.sect{margin:18px 0 10px}.sect h2{font-size:17px}
+/* homepage stats bar is display:none site-wide; admin tiles must show */
+#ov-stats{display:grid!important;gap:8px!important;margin:10px 0 0!important;
+grid-template-columns:repeat(auto-fit,minmax(104px,1fr))!important;
+background:none!important;border:none!important;box-shadow:none!important;padding:0!important}
+#ov-stats .stat{background:var(--card)!important;border:1px solid var(--line)!important;
+padding:8px 10px!important;border-radius:12px!important;font-size:11.5px}
+#ov-stats .stat+.stat{border-left:1px solid var(--line)!important}
+#ov-stats .stat b{font-size:16px!important}
+.srccard::after{display:none!important}
+.srccard{padding:12px 14px;border-radius:14px}
+.srccard h3{font-size:14.5px;margin-bottom:4px}
+.meta{font-size:12px;line-height:1.55}
+.drop{padding:22px 16px;border-radius:14px;font-size:13.5px}
+#admin-search{flex-direction:row;max-width:none}
+#admin-search input{padding:10px 13px;font-size:14.5px;border-radius:12px}
+#admin-search .btn{width:auto;padding:10px 18px;font-size:14px;border-radius:12px}
+.btn.small{padding:6px 12px;font-size:13px}
+.admin-foot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.admin-foot .srccard{margin-top:0}
+.foot-links{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.foot-links a{display:inline-block;padding:7px 13px;border-radius:999px;font-size:13px;
+font-weight:600;color:#9c2f22;background:rgba(255,255,255,.65);
+border:1px solid rgba(181,56,42,.3)}
+.cat-row{display:flex;align-items:center;gap:9px;font-size:12.5px;padding:3px 0}
+.cat-row .cn{width:64px;flex:none;color:#4a3f30;font-weight:600}
+.cat-row .bar{flex:1;height:6px;border-radius:99px;overflow:hidden;background:rgba(181,56,42,.14)}
+.cat-row .bar i{display:block;height:100%;border-radius:99px;
+background:linear-gradient(90deg,#c65a4a,#b5382a)}
+.cat-row b{color:#9c2f22;flex:none;min-width:44px;text-align:right}
+.admin-sign{text-align:center;color:#6b5d49;font-size:12.5px;font-weight:600;
+margin:18px 0 4px;line-height:1.9}
+@media(max-width:640px){.admin-foot{grid-template-columns:1fr}}
+@media(max-width:640px){
+ #ov-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+ #ov-stats .stat{padding:7px 8px!important}#ov-stats .stat b{font-size:15px!important}
+ main{padding:12px 12px 48px}
+}
+</style><div class="sect" style="margin-top:4px"><h2>🛠 后台管理</h2>
 <span class="meta"><button class="btn ghost" id="logout">退出登录</button></span></div>
 <div class="stats" id="ov-stats"></div>
-<div class="srccard" style="margin-top:16px"><h3>同步进度</h3>
+<div class="srccard" style="margin-top:10px"><h3>同步进度</h3>
 <div id="sync-box" class="meta">读取中…</div></div>
-<div class="srccard" id="accounts-panel" style="margin-top:16px"><h3>👤 管理员账号</h3><div id="accounts-box" class="meta">读取中…</div>
+<div class="srccard" id="accounts-panel" style="margin-top:10px"><h3>👤 管理员账号</h3><div id="accounts-box" class="meta">读取中…</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-<input id="acct-user" autocomplete="off" placeholder="新账号用户名" style="flex:1;min-width:130px;padding:9px 12px;border-radius:10px;border:1px solid rgba(181,56,42,.25)">
-<input id="acct-pw" type="password" autocomplete="new-password" placeholder="密码（至少8位）" style="flex:1;min-width:130px;padding:9px 12px;border-radius:10px;border:1px solid rgba(181,56,42,.25)">
+<input id="acct-user" autocomplete="off" placeholder="新账号用户名" style="flex:1;min-width:130px;padding:8px 11px;border-radius:10px;font-size:13.5px;border:1px solid rgba(181,56,42,.25)">
+<input id="acct-pw" type="password" autocomplete="new-password" placeholder="密码（至少8位）" style="flex:1;min-width:130px;padding:8px 11px;border-radius:10px;font-size:13.5px;border:1px solid rgba(181,56,42,.25)">
 <button class="btn small" onclick="addAccount()">添加账号</button></div></div>
-<div class="srccard msg-card" style="margin-top:16px;position:relative">
+<div class="srccard msg-card" style="margin-top:10px;position:relative">
 <span id="msg-dot" style="position:absolute;top:14px;right:16px;color:#2e9e5b;font-size:15px;visibility:hidden">●</span>
 <h3 style="cursor:pointer" title="点击展开私信" onclick="const b=document.getElementById('messages-box');
 b.style.display=b.style.display==='none'?'block':'none';
@@ -3387,19 +3675,32 @@ const dt=document.getElementById('msg-dot');if(dt){dt.style.background='#22c55e'
 dt.style.setProperty('--dot-ring','rgba(34,197,94,.18)');}})">💬 私信
 <span id="msg-arrow">▸</span></h3>
 <div id="messages-box" class="meta" style="display:none">读取中…</div></div>
-<div class="srccard" style="margin-top:16px;padding:12px 16px"><h3 style="font-size:14.5px;margin-bottom:6px">🛰️ 数据中心</h3>
+<div class="srccard" style="margin-top:10px;padding:12px 14px"><h3 style="font-size:14.5px;margin-bottom:6px">🛰️ 数据中心</h3>
 <div id="storage-box" class="meta">读取中…</div>
 <div id="vps-box" class="meta" style="margin-top:8px">VPS 读取中…</div></div>
-<div class="srccard" id="probe-panel" style="margin-top:16px;padding:12px 16px"><h3 style="font-size:14.5px;margin-bottom:6px">👁️ 访问探针</h3>
+<div class="srccard" id="probe-panel" style="margin-top:10px;padding:12px 14px"><h3 style="font-size:14.5px;margin-bottom:6px">👁️ 访问探针</h3>
 <div id="probe-box" class="meta">读取中…</div></div>
-<div class="drop" id="drop" style="margin-top:16px">拖放 .ipa 到这里上传，或点击选择
+<div class="drop" id="drop" style="margin-top:10px">拖放 .ipa 到这里上传，或点击选择
 <input type="file" id="file" accept=".ipa,.tipa" hidden></div>
 <p id="msg" class="meta"></p>
-<div class="sect"><h2>应用管理</h2><span class="meta" id="app-count"></span></div>
+<div class="sect"><h2>已抓取 IPA</h2><span class="meta" id="app-count"></span></div>
 <form class="search" id="admin-search"><input id="q" placeholder="搜索应用名 / Bundle ID">
 <button class="btn" type="submit">搜索</button></form>
-<div id="app-list" style="margin-top:14px"></div>
-<div class="sect"><h2>下载排行</h2></div><div id="top-list"></div>
+<div id="app-list" style="margin-top:10px"></div>
+<div class="admin-foot">
+<div class="srccard"><h3>📊 分类分布</h3>
+<div id="cat-box" class="meta">读取中…</div></div>
+<div class="srccard"><h3>🧭 快捷入口</h3>
+<div class="foot-links">
+<a href="https://ipa.example.com/" target="_blank" rel="noopener">🏠 前台首页</a>
+<a href="https://ipa.example.com/sources" target="_blank" rel="noopener">📂 分类源</a>
+<a href="https://ipa.example.com/source.json" target="_blank" rel="noopener">🔗 全部订阅源</a>
+</div>
+<div class="meta">同步频道：@iOS_TrollStore · @ae86_ios · @huamidev<br>
+新帖实时监听 + 每 6 小时复查 · 超过 600 MB / 18+ / AI / 游戏不抓取</div></div>
+</div>
+<div class="admin-sign">🎋 应用源 AppHub · 后台管理<br>
+<span style="font-weight:500">本站仅供学习交流 · 内容来自网络，如有侵权请联系删除</span></div>
 <dialog id="edit-dlg" style="border:none;border-radius:22px;padding:22px;
 max-width:min(92vw,460px);background:linear-gradient(160deg,#f8f3e9,#efe7d6);
 box-shadow:0 24px 60px rgba(156,47,34,.35)">
@@ -3481,13 +3782,13 @@ async function overview(){
  (p.alerts&&p.alerts.length?`<div style="background:#fde8e4;border:1px solid #e5735f;
  color:#9c2f22;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-weight:600">
  🚨 流量异常警报<br>${p.alerts.join('<br>')}</div>`:'')+
- `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
-  <div style="text-align:center;padding:10px 4px;border-radius:12px;background:rgba(255,255,255,.55)">
-   <b style="font-size:19px;color:#b5382a">${p.today.pv}</b><div>今日 PV · UV ${p.today.uv}</div></div>
-  <div style="text-align:center;padding:10px 4px;border-radius:12px;background:rgba(255,255,255,.55)">
-   <b style="font-size:19px;color:#b5382a">${p.week.pv}</b><div>近7天 PV · UV ${p.week.uv}</div></div>
-  <div style="text-align:center;padding:10px 4px;border-radius:12px;background:rgba(255,255,255,.55)">
-   <b style="font-size:19px;color:#b5382a">${p.total.pv}</b><div>累计 PV · UV ${p.total.uv}</div></div></div>`+
+ `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px">
+  <div style="text-align:center;padding:7px 4px;border-radius:10px;background:rgba(255,255,255,.55)">
+   <b style="font-size:16px;color:#b5382a">${p.today.pv}</b><div>今日 PV · UV ${p.today.uv}</div></div>
+  <div style="text-align:center;padding:7px 4px;border-radius:10px;background:rgba(255,255,255,.55)">
+   <b style="font-size:16px;color:#b5382a">${p.week.pv}</b><div>近7天 PV · UV ${p.week.uv}</div></div>
+  <div style="text-align:center;padding:7px 4px;border-radius:10px;background:rgba(255,255,255,.55)">
+   <b style="font-size:16px;color:#b5382a">${p.total.pv}</b><div>累计 PV · UV ${p.total.uv}</div></div></div>`+
  (p.banned&&p.banned.length?`<div style="margin-bottom:12px;font-size:12.5px;line-height:1.9">
  <b>已封禁 IP</b><br>`+
   p.banned.map(x=>`🚫 ${x.ip} <button class="mini" onclick="unbanIp('${x.ip}')">解封</button>`)
@@ -3537,30 +3838,32 @@ async function overview(){
  +`<div style="font-size:11.5px;color:#8a7d68;margin-top:6px">
  📍 VPS <code>${esc(st.root||'')}</code> · 数据库 ${fmt(st.db?.size)} ·
  图标 ${st.icons?.count||0} 个 · 未缓存 IPA 在 Telegram 按需拉取</div>`;
- $('top-list').innerHTML=d.top_downloads.length?
-  '<table>'+d.top_downloads.map((a,i)=>`<tr><td>${i+1}. ${esc(a.name)}</td>
-  <td>${esc(a.category||'')}</td><td>下载 ${a.downloads}</td></tr>`).join('')+'</table>'
-  :'<div class="empty">暂无下载</div>';
+ const cats=d.categories||[];const cmax=Math.max(1,...cats.map(c=>c.n));
+ $('cat-box').innerHTML=cats.length?cats.map(c=>
+  `<div class="cat-row"><span class="cn">${esc(c.category||'其他')}</span>
+   <span class="bar"><i style="width:${Math.round(c.n/cmax*100)}%"></i></span>
+   <b>${c.n} 个</b></div>`).join('')
+  :'<div class="empty" style="padding:14px 0">暂无数据</div>';
 }
 let _appsExpanded=false;
 function renderAdminApps(){
  const apps=window._apps||[];
  const box=$('app-list');
- const cols=Math.max(1,Math.floor(((box.clientWidth||320)+14)/80));
+ const cols=Math.max(1,Math.floor(((box.clientWidth||320)+10)/68));
  const limit=_appsExpanded?apps.length:cols*3;
  const item=a=>`<a href="javascript:void(0)" onclick="edit(${a.id})"
  title="${esc(a.name)} ${esc(a.version||'')}"
- style="display:flex;flex-direction:column;align-items:center;gap:5px;width:66px">
+ style="display:flex;flex-direction:column;align-items:center;gap:4px;width:58px">
  ${a.icon_url?`<img src="${a.icon_url}" alt="${esc(a.name)}"
- style="width:58px;height:58px;border-radius:15px;object-fit:cover;
+ style="width:50px;height:50px;border-radius:13px;object-fit:cover;
  box-shadow:0 8px 20px rgba(156,47,34,.22)">`
- :`<div style="width:58px;height:58px;border-radius:15px;display:flex;
+ :`<div style="width:50px;height:50px;border-radius:13px;display:flex;
  align-items:center;justify-content:center;font-size:24px;font-weight:700;
  color:#fff;background:linear-gradient(145deg,#c65a4a,#b5382a)">${esc((a.name||'?')[0].toUpperCase())}</div>`}
  <span style="font-size:11.5px;color:#7a6f5f;font-weight:600">${fmt(a.size)}</span>
  </a>`;
  box.innerHTML=apps.length?
-  '<div style="display:flex;flex-wrap:wrap;gap:14px">'
+  '<div style="display:flex;flex-wrap:wrap;gap:10px">'
   +apps.slice(0,limit).map(item).join('')+'</div>'
   +(apps.length>cols*3?
    `<div style="text-align:center;margin-top:14px">
@@ -3569,9 +3872,17 @@ function renderAdminApps(){
   :'<div class="empty">暂无应用</div>';
 }
 async function loadApps(q=''){
- const d=await (await fetch('/api/apps?per_page=500&sort=new&q='+encodeURIComponent(q))).json();
- $('app-count').textContent=`共 ${d.total} 个 · 新到旧`;
- window._apps=d.apps;
+ // API caps per_page at 100; page through so every fetched app shows
+ let apps=[],total=0,page=1;
+ while(true){
+  const d=await (await fetch('/api/apps?per_page=100&sort=new&page='+page
+   +'&q='+encodeURIComponent(q))).json();
+  total=d.total;apps=apps.concat(d.apps||[]);
+  if(apps.length>=total||!(d.apps||[]).length)break;
+  page++;
+ }
+ $('app-count').textContent=`共 ${total} 个 · 新到旧`;
+ window._apps=apps;
  _appsExpanded=false;
  renderAdminApps();
 

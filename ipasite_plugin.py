@@ -1,4 +1,4 @@
-"""ipasite - sync IPA files from Telegram channels to https://example.com
+"""ipasite - sync IPA files from Telegram channels to https://ipa.example.com
 
 - Watches the configured channels for new .ipa/.tipa documents.
 - Backfills history since SINCE (metadata first: only the newest file per
@@ -32,11 +32,16 @@ from pagermaid.services import bot
 
 CHANNELS = ["iOS_TrollStore", "ae86_ios", "huamidev"]
 SINCE = datetime(2026, 10, 1, tzinfo=ZoneInfo("Asia/Shanghai"))
-SITE = "https://example.com"
 CACHE_BUDGET_BYTES = 10 * 1024 ** 3   # keep newest packages cached up to this
 MAX_FILE_BYTES = 600 * 1024 * 1024  # >600MB discarded
 
 BASE = Path(__file__).resolve().parents[3] / "ipa-site"
+# Admin API base: local override file (not in public source) so sync can use
+# the admin host directly instead of the Cloudflare-proxied public domain,
+# which rejects python-urllib requests (CF error 1010) and 404s admin GETs.
+_site_override = BASE / "site-url.txt"
+SITE = (_site_override.read_text("utf-8").strip().rstrip("/")
+        if _site_override.exists() else "https://ipa.example.com")
 TOKEN_FILE = BASE / "admin-token.txt"
 STATE_FILE = BASE / "sync-state.json"
 LOG_FILE = BASE / "sync.log"
@@ -182,6 +187,21 @@ def is_ipa(doc):
     return name.endswith((".ipa", ".tipa"))
 
 
+# Games are not collected (owner decision 2026-12-14): skip before download.
+GAME_KEYWORDS = ["游戏", "王者荣耀", "原神", "和平精英", "暗黑", "台球",
+                 "传奇", "手游", "街机", "gba模拟器", "nds模拟器",
+                 "psp模拟器", "游戏模拟器"]
+
+
+def is_game(filename="", caption="", name=""):
+    text = f"{name} {filename}".lower()
+    if any(k in text for k in GAME_KEYWORDS):
+        return True
+    if re.search(r"(?<![a-z])game(?![a-z])", text):
+        return True
+    return "#游戏" in (caption or "")
+
+
 def group_key(filename):
     """App-name key from a filename: drop version numbers and separators."""
     name = re.sub(r"\.(ipa|tipa)$", "", filename.lower())
@@ -229,6 +249,11 @@ async def process_message(message, channel_title=""):
         save_state()
         return "too-large"
     filename = doc.file_name or f"{uid}.ipa"
+    if is_game(filename, message.caption or ""):
+        log(f"blocked (game): {filename}")
+        _state["done"][uid] = "blocked-game"
+        save_state()
+        return "blocked-game"
     tmp = TMP_DIR / f"{uid}-{filename}"
     try:
         if not disk_ok():
@@ -242,6 +267,11 @@ async def process_message(message, channel_title=""):
             save_state()
             return "invalid"
         _hay = f"{meta['name']} {filename} {message.caption or ''}"
+        if is_game(filename, message.caption or "", meta["name"]):
+            log(f"blocked (game): {filename}")
+            _state["done"][uid] = "blocked-game"
+            save_state()
+            return "blocked-game"
         if re.search(r"18\+|成人|色情|涩图|porn|adult|AI聊天|AIChat|ChatGPT|大模型|AI助手|AI写作|AI绘画|AI女友|INSAV|insav|ios151",
                      _hay, re.I):
             log(f"blocked (18+/AI): {filename}")
@@ -377,6 +407,8 @@ async def scan_and_sync(reason="manual"):
                     if not doc or not is_ipa(doc):
                         continue
                     if doc.file_size and doc.file_size > MAX_FILE_BYTES:
+                        continue
+                    if is_game(doc.file_name or "", message.caption or ""):
                         continue
                     if doc.file_unique_id in seen_uids:
                         continue
