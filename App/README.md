@@ -1,4 +1,4 @@
-# 应用源 AppHub App
+# 源集 YuanJi — 应用源 AppHub App
 
 应用源（https://ipa.vrrc.ccwu.cc）的原生 iOS App 壳，SwiftUI + WKWebView。
 

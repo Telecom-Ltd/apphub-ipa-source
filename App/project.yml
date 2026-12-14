@@ -13,7 +13,7 @@ targets:
     info:
       path: AppHub/Info.plist
       properties:
-        CFBundleDisplayName: 应用源
+        CFBundleDisplayName: 源集
         UILaunchStoryboardName: ""
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
