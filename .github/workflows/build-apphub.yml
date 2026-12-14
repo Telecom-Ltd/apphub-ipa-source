@@ -29,7 +29,7 @@ jobs:
 
       - name: Decode app icon
         run: |
-         python3 -c "import base64,pathlib; p=pathlib.Path('App/AppHub/Assets.xcassets/AppIcon.appiconset'); (p/'icon-1024.png').write_bytes(base64.b64decode((p/'icon-1024.png.b64')
+          python3 -c "import base64,pathlib; p=pathlib.Path('App/AppHub/Assets.xcassets/AppIcon.appiconset'); (p/'icon-1024.png').write_bytes(base64.b64decode((p/'icon-1024.png.b64').read_text()))"
           ls -la App/AppHub/Assets.xcassets/AppIcon.appiconset/
 
       - name: Generate project
