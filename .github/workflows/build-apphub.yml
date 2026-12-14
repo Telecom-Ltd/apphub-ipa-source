@@ -73,6 +73,6 @@ jobs:
         run: |
           TAG="apphub-v1.0.0-${{ github.run_number }}"
           gh release create "$TAG" App/AppHub.ipa \
-            --title "应用源 AppHub $TAG" \
-            --notes "应用源 AppHub 原生 App（最低 iOS 26，未签名 IPA，用 TrollStore / AltStore / SideStore 安装）。" \
+            --title "源集 YuanJi $TAG" \
+            --notes "源集（应用源 AppHub 原生 App，最低 iOS 26，未签名 IPA，用 TrollStore / AltStore / SideStore 安装）。" \
             || gh release upload "$TAG" App/AppHub.ipa --clobber
