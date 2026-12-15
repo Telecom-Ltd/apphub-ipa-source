@@ -2,6 +2,8 @@
 
 iOS IPA 订阅源网站：收集整理 IPA 应用，生成 AltStore / SideStore 格式订阅源，支持在线浏览、搜索、分类与下载。
 
+🌐 在线站点：https://ipa.vrrc.ccwu.cc
+
 ## 功能
 
 - 应用列表 / 搜索 / 分类浏览，繁體中文 · 简体中文 · English
