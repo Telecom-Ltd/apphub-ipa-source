@@ -12,7 +12,7 @@ targets:
       - AppHub
     preBuildScripts:
       - name: Build Rust Core
-        script: '"$SRCROOT/build-rust.sh"'
+        script: 'sh "$SRCROOT/build-rust.sh"'
         basedOnDependencyAnalysis: false
     info:
       path: AppHub/Info.plist
@@ -36,6 +36,7 @@ targets:
         CODE_SIGNING_REQUIRED: NO
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         LIBRARY_SEARCH_PATHS: "$(SRCROOT)/Generated"
-        OTHER_LDFLAGS: "-lapphub_core"
+        OTHER_LDFLAGS: "-lapphub_core -framework Security -framework SystemConfiguration -liconv"
         SWIFT_INCLUDE_PATHS: "$(SRCROOT)/Generated"
         HEADER_SEARCH_PATHS: "$(SRCROOT)/Generated"
+        OTHER_SWIFT_FLAGS: "-Xcc -fmodule-map-file=$(SRCROOT)/Generated/module.modulemap"
