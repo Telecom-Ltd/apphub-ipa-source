@@ -19,6 +19,7 @@ struct ContentView: View {
                 .badge(store.updates.count)
             }
             .tint(accent)
+            .environment(\.defaultMinListRowHeight, 40)
         .preferredColorScheme(store.mode == .follow ? nil
                               : (store.mode == .dark ? .dark : .light))
         .task { await store.refresh() }
@@ -62,6 +63,7 @@ struct HomeView: View {
                 }
             }
             .listStyle(.plain)
+            .listRowSeparatorTint(Color.primary.opacity(0.28))
             .navigationTitle(L10n.t("brand"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -158,6 +160,7 @@ struct SourcesView: View {
             }
             .navigationTitle(L10n.t("tab_sources"))
             .navigationBarTitleDisplayMode(.inline)
+            .listRowSeparatorTint(Color.primary.opacity(0.28))
             .refreshable { await store.refresh() }
         }
     }
@@ -172,6 +175,7 @@ struct SearchView: View {
                 NavigationLink { AppDetailView(app: app) } label: { AppRow(app: app) }
             }
             .listStyle(.plain)
+            .listRowSeparatorTint(Color.primary.opacity(0.28))
             .navigationTitle(L10n.t("tab_search"))
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $query, prompt: L10n.t("search_hint"))
@@ -203,9 +207,10 @@ struct NewsView: View {
                             .font(.caption)
                     }
                 }
-                .padding(.vertical, 4)
+                .padding(.vertical, 2)
             }
             .listStyle(.plain)
+            .listRowSeparatorTint(Color.primary.opacity(0.28))
             .navigationTitle(L10n.t("tab_news"))
             .navigationBarTitleDisplayMode(.inline)
             .refreshable { await store.refresh() }
@@ -366,6 +371,7 @@ struct MeView: View {
             }
             .navigationTitle(L10n.t("tab_me"))
             .navigationBarTitleDisplayMode(.inline)
+            .listRowSeparatorTint(Color.primary.opacity(0.28))
             .onAppear { currentIcon = UIApplication.shared.alternateIconName }
             .alert(L10n.t("icon_switch_failed"), isPresented: $iconError) {
                 Button("OK", role: .cancel) {}

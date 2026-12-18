@@ -5,7 +5,7 @@ let accent = Color(red: 0.71, green: 0.22, blue: 0.16) // 朱砂 #b5382a
 
 struct AppIconView: View {
     let url: String
-    var size: CGFloat = 56
+    var size: CGFloat = 48
     var body: some View {
         AsyncImage(url: URL(string: url)) { phase in
             switch phase {
@@ -26,9 +26,9 @@ struct AppIconView: View {
 struct AppRow: View {
     let app: AppItem
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
             AppIconView(url: app.iconUrl)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(app.name).font(.body.weight(.semibold)).lineLimit(2)
                 Text("v\(app.version) · iOS \(app.minOs)+ · \(formatSize(app.size))")
                     .font(.caption).foregroundStyle(.secondary)
@@ -46,7 +46,7 @@ struct AppRow: View {
             }
             Spacer()
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 1)
     }
 }
 
@@ -208,6 +208,6 @@ struct CopySourceRow: View {
             .buttonStyle(.bordered)
             .tint(accent)
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 1)
     }
 }
