@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct ContentView: View {
     @EnvironmentObject var store: Store
@@ -177,6 +178,29 @@ struct NewsView: View {
 
 struct MeView: View {
     @EnvironmentObject var store: Store
+    @State private var currentIcon: String?
+
+    private func iconRow(name: String?, preview: String, title: String) -> some View {
+        Button {
+            UIApplication.shared.setAlternateIconName(name) { _ in
+                DispatchQueue.main.async { currentIcon = name }
+            }
+        } label: {
+            HStack(spacing: 12) {
+                if let image = ThemeImage.image(named: preview) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .frame(width: 44, height: 44)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+                Text(title).foregroundStyle(.primary)
+                Spacer()
+                if currentIcon == name {
+                    Image(systemName: "checkmark").foregroundStyle(accent)
+                }
+            }
+        }
+    }
     private let tools: [(String, String)] = [
         ("TrollStore", "https://github.com/opa334/TrollStore"),
         ("AltStore", "https://altstore.io"),
@@ -257,6 +281,12 @@ struct MeView: View {
                     }
                     .pickerStyle(.segmented)
                 }
+                Section(L10n.t("app_icon")) {
+                    iconRow(name: nil, preview: "icon-Main", title: L10n.t("icon_main"))
+                    iconRow(name: "AppIcon-CatSeal", preview: "icon-CatSeal", title: L10n.t("icon_catseal"))
+                    iconRow(name: "AppIcon-OrangeCat", preview: "icon-OrangeCat", title: L10n.t("icon_orangecat"))
+                    iconRow(name: "AppIcon-Paw", preview: "icon-Paw", title: L10n.t("icon_paw"))
+                }
                 Section(L10n.t("language")) {
                     Picker(L10n.t("language"), selection: $store.langRaw) {
                         ForEach(Lang.allCases, id: \.rawValue) { lang in
@@ -276,6 +306,7 @@ struct MeView: View {
             }
             .scrollContentBackground(.hidden)
             .navigationTitle(L10n.t("tab_me"))
+            .onAppear { currentIcon = UIApplication.shared.alternateIconName }
             .refreshable { await store.refresh() }
         }
     }

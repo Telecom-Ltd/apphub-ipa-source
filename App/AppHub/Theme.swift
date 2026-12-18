@@ -34,7 +34,10 @@ enum ThemeImage {
     private static var cache: [String: UIImage] = [:]
 
     static func image(scene: ThemeScene, dark: Bool) -> UIImage? {
-        let name = "bg-\(scene.rawValue)-\(dark ? "dark" : "light")"
+        image(named: "bg-\(scene.rawValue)-\(dark ? "dark" : "light")")
+    }
+
+    static func image(named name: String) -> UIImage? {
         if let hit = cache[name] { return hit }
         guard let url = Bundle.main.url(forResource: name, withExtension: "txt"),
               let text = try? String(contentsOf: url, encoding: .utf8),
