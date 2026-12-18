@@ -18,6 +18,8 @@ targets:
       path: AppHub/Info.plist
       properties:
         CFBundleDisplayName: 源集
+        CFBundleShortVersionString: "2.0.0"
+        CFBundleVersion: "2"
         UILaunchStoryboardName: ""
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
