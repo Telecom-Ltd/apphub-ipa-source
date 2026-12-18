@@ -66,9 +66,36 @@ struct HomeView: View {
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            .navigationTitle("源集")
+            .navigationTitle(L10n.t("brand"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        Task { await store.refresh() }
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                    }
+                    .disabled(store.loading)
+                    .accessibilityLabel(L10n.t("refresh"))
+                }
+                ToolbarItem(placement: .principal) {
+                    HStack(spacing: 6) {
+                        if let image = ThemeImage.image(named: "icon-Main") {
+                            Image(uiImage: image)
+                                .resizable()
+                                .frame(width: 24, height: 24)
+                                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        }
+                        Text(L10n.t("brand")).font(.headline)
+                        if !store.apps.isEmpty {
+                            Text("\(store.apps.count)")
+                                .font(.caption2.weight(.semibold))
+                                .padding(.horizontal, 6).padding(.vertical, 2)
+                                .background(accent.opacity(0.12), in: Capsule())
+                                .foregroundStyle(accent)
+                        }
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Picker(L10n.t("sort_new"), selection: $sort) {
@@ -214,11 +241,22 @@ struct NewsView: View {
 struct MeView: View {
     @EnvironmentObject var store: Store
     @State private var currentIcon: String?
+    @State private var iconError = false
 
     private func iconRow(name: String?, preview: String, title: String) -> some View {
         Button {
-            UIApplication.shared.setAlternateIconName(name) { _ in
-                DispatchQueue.main.async { currentIcon = name }
+            guard UIApplication.shared.supportsAlternateIcons else {
+                iconError = true
+                return
+            }
+            UIApplication.shared.setAlternateIconName(name) { error in
+                DispatchQueue.main.async {
+                    if error == nil {
+                        currentIcon = name
+                    } else {
+                        iconError = true
+                    }
+                }
             }
         } label: {
             HStack(spacing: 12) {
@@ -336,13 +374,16 @@ struct MeView: View {
                         Text("\(s.apps) \(L10n.t("apps_count")) · ↓ \(s.downloads)")
                             .font(.caption).foregroundStyle(.secondary)
                     }
-                    Text("源集 YuanJi 2.0.2").font(.caption).foregroundStyle(.secondary)
+                    Text("\(L10n.t("brand")) 2.0.2").font(.caption).foregroundStyle(.secondary)
                 }
             }
             .scrollContentBackground(.hidden)
             .navigationTitle(L10n.t("tab_me"))
             .navigationBarTitleDisplayMode(.inline)
             .onAppear { currentIcon = UIApplication.shared.alternateIconName }
+            .alert(L10n.t("icon_switch_failed"), isPresented: $iconError) {
+                Button("OK", role: .cancel) {}
+            }
             .refreshable { await store.refresh() }
         }
     }

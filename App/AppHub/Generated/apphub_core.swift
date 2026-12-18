@@ -527,7 +527,7 @@ public protocol CoreProtocol : AnyObject {
     
     func refreshCategories() throws  -> [Category]
     
-    func refreshNews() throws  -> [NewsItem]
+    func refreshNews(lang: String) throws  -> [NewsItem]
     
     func refreshStats() throws  -> Stats
     
@@ -686,9 +686,10 @@ open func refreshCategories()throws  -> [Category] {
 })
 }
     
-open func refreshNews()throws  -> [NewsItem] {
+open func refreshNews(lang: String)throws  -> [NewsItem] {
     return try  FfiConverterSequenceTypeNewsItem.lift(try rustCallWithError(FfiConverterTypeCoreError.lift) {
-    uniffi_apphub_core_fn_method_core_refresh_news(self.uniffiClonePointer(),$0
+    uniffi_apphub_core_fn_method_core_refresh_news(self.uniffiClonePointer(),
+        FfiConverterString.lower(lang),$0
     )
 })
 }
@@ -2044,7 +2045,7 @@ private var initializationResult: InitializationResult = {
     if (uniffi_apphub_core_checksum_method_core_refresh_categories() != 55573) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_apphub_core_checksum_method_core_refresh_news() != 29392) {
+    if (uniffi_apphub_core_checksum_method_core_refresh_news() != 32024) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_apphub_core_checksum_method_core_refresh_stats() != 9960) {

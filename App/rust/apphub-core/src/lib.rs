@@ -102,11 +102,11 @@ pub struct SourceInfo {
 
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 pub enum CoreError {
-    #[error("网络请求失败：{msg}")]
+    #[error("Network request failed: {msg}")]
     Network { msg: String },
-    #[error("数据解析失败：{msg}")]
+    #[error("Data parsing failed: {msg}")]
     Parse { msg: String },
-    #[error("本地存储失败：{msg}")]
+    #[error("Local storage failed: {msg}")]
     Storage { msg: String },
 }
 
@@ -307,8 +307,9 @@ impl Core {
         }
     }
 
-    pub fn refresh_news(&self) -> Result<Vec<NewsItem>, CoreError> {
-        match self.get_json::<NewsResp>("/api/news") {
+    pub fn refresh_news(&self, lang: String) -> Result<Vec<NewsItem>, CoreError> {
+        let lang = match lang.as_str() { "en" | "hant" => lang.as_str(), _ => "zh" };
+        match self.get_json::<NewsResp>(&format!("/api/news?lang={lang}")) {
             Ok(r) => {
                 let mut cache = self.cache.lock().unwrap();
                 cache.news = r.news.clone();
@@ -478,7 +479,7 @@ impl Core {
         if done == 0 {
             let _ = std::fs::remove_file(&dest);
             return Err(CoreError::Network {
-                msg: "下载内容为空，包可能正在抓取中，稍后重试".into(),
+                msg: "Downloaded file is empty; the package may still be fetching, try again later".into(),
             });
         }
         let mut st = self.state.lock().unwrap();

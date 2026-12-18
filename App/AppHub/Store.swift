@@ -28,7 +28,12 @@ final class Store: ObservableObject {
         }
     }
     @AppStorage("lang") var langRaw: String = Lang.hant.rawValue {
-        didSet { L10n.lang = Lang(rawValue: langRaw) ?? .hant; objectWillChange.send() }
+        didSet {
+            L10n.lang = Lang(rawValue: langRaw) ?? .hant
+            objectWillChange.send()
+            // 资讯按语言拉取，切换语言后重新拉一份对应语言的资讯
+            Task { await refresh() }
+        }
     }
 
     init() {
@@ -47,9 +52,10 @@ final class Store: ObservableObject {
         defer { loading = false }
         let core = self.core
         do {
+            let lang = langRaw
             let (apps, cats, news, stats) = try await Task.detached(priority: .userInitiated) {
                 (try core.refreshApps(), try core.refreshCategories(),
-                 try core.refreshNews(), try core.refreshStats())
+                 try core.refreshNews(lang: lang), try core.refreshStats())
             }.value
             self.apps = apps
             self.categories = cats
@@ -57,7 +63,7 @@ final class Store: ObservableObject {
             self.stats = stats
             self.errorText = nil
         } catch {
-            if apps.isEmpty { errorText = "\(error)" }
+            if apps.isEmpty { errorText = L10n.t("load_failed") }
         }
         favorites = core.favorites()
         updates = core.favoriteUpdates()

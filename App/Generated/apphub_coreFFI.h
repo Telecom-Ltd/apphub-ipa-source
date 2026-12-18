@@ -333,7 +333,7 @@ RustBuffer uniffi_apphub_core_fn_method_core_refresh_categories(void*_Nonnull pt
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_REFRESH_NEWS
 #define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_REFRESH_NEWS
-RustBuffer uniffi_apphub_core_fn_method_core_refresh_news(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
+RustBuffer uniffi_apphub_core_fn_method_core_refresh_news(void*_Nonnull ptr, RustBuffer lang, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_REFRESH_STATS

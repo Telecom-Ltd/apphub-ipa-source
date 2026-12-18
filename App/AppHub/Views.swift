@@ -181,7 +181,7 @@ struct AppDetailView: View {
             }.value
             downloadedURL = URL(fileURLWithPath: path)
         } catch {
-            errorText = "\(error)"
+            errorText = L10n.t("download_failed")
         }
         downloading = false
     }

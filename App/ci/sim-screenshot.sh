@@ -65,7 +65,17 @@ xcrun simctl ui "$UDID" appearance dark
 sleep 3
 xcrun simctl io "$UDID" screenshot ci-shots/dark.png
 
+# 英文模式截图：预置 App 内语言为 en 后重启（验收英文无残留中文）
 xcrun simctl terminate "$UDID" com.jrr.apphub || true
+xcrun simctl spawn "$UDID" defaults write com.jrr.apphub lang en || true
+xcrun simctl launch "$UDID" com.jrr.apphub
+sleep 12
+xcrun simctl io "$UDID" screenshot ci-shots/en.png
+
+# 主屏幕截图：验收桌面图标非空白
+xcrun simctl terminate "$UDID" com.jrr.apphub || true
+sleep 2
+xcrun simctl io "$UDID" screenshot ci-shots/home.png || true
 xcrun simctl shutdown "$UDID" || true
 ls -la ci-shots/
 echo "SIM_SCREENSHOT_OK"

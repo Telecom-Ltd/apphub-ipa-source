@@ -16,6 +16,10 @@ enum L10n {
     static var lang: Lang = .hant
 
     private static let table: [String: [String]] = [
+        "brand": ["源集", "源集", "YuanJi"],
+        "refresh": ["重新整理", "刷新", "Refresh"],
+        "load_failed": ["載入失敗，請檢查網絡後重試", "加载失败，请检查网络后重试", "Failed to load. Check your connection and retry."],
+        "download_failed": ["下載失敗，請稍後重試", "下载失败，请稍后重试", "Download failed. Please try again later."],
         "tab_home": ["合集", "合集", "Apps"],
         "tab_sources": ["分類源", "分类源", "Sources"],
         "tab_search": ["搜尋", "搜索", "Search"],
@@ -51,6 +55,7 @@ enum L10n {
         "icon_catseal": ["大橘抱印", "大橘抱印", "Cat & Seal"],
         "icon_orangecat": ["橘子貓", "橘子猫", "Orange Cat"],
         "icon_paw": ["奶油貓爪", "奶油猫爪", "Cream Paw"],
+        "icon_switch_failed": ["圖標切換失敗，請重試", "图标切换失败，请重试", "Could not switch icon. Please try again."],
         "empty": ["暫無內容", "暂无内容", "Nothing here yet"],
         "updates_available": ["收藏應用有新版", "收藏应用有新版", "Favorite updates"],
         "share": ["分享 / 存檔案", "分享 / 存文件", "Share / Save"],
