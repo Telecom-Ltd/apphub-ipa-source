@@ -5,8 +5,6 @@ struct ContentView: View {
     @EnvironmentObject var store: Store
     @Environment(\.colorScheme) private var systemScheme
     var body: some View {
-        ZStack {
-            ThemeBackground()
             TabView {
             HomeView()
                 .tabItem { Label(L10n.t("tab_home"), systemImage: "square.grid.2x2.fill") }
@@ -21,7 +19,6 @@ struct ContentView: View {
                 .badge(store.updates.count)
             }
             .tint(accent)
-        }
         .preferredColorScheme(store.mode == .follow ? nil
                               : (store.mode == .dark ? .dark : .light))
         .task { await store.refresh() }
@@ -65,7 +62,6 @@ struct HomeView: View {
                 }
             }
             .listStyle(.plain)
-            .scrollContentBackground(.hidden)
             .navigationTitle(L10n.t("brand"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -160,7 +156,6 @@ struct SourcesView: View {
             List(store.core.sources()) { s in
                 CopySourceRow(source: s)
             }
-            .scrollContentBackground(.hidden)
             .navigationTitle(L10n.t("tab_sources"))
             .navigationBarTitleDisplayMode(.inline)
             .refreshable { await store.refresh() }
@@ -177,7 +172,6 @@ struct SearchView: View {
                 NavigationLink { AppDetailView(app: app) } label: { AppRow(app: app) }
             }
             .listStyle(.plain)
-            .scrollContentBackground(.hidden)
             .navigationTitle(L10n.t("tab_search"))
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $query, prompt: L10n.t("search_hint"))
@@ -212,7 +206,6 @@ struct NewsView: View {
                 .padding(.vertical, 4)
             }
             .listStyle(.plain)
-            .scrollContentBackground(.hidden)
             .navigationTitle(L10n.t("tab_news"))
             .navigationBarTitleDisplayMode(.inline)
             .refreshable { await store.refresh() }
@@ -340,13 +333,7 @@ struct MeView: View {
                         }
                     }
                 }
-                Section(L10n.t("theme")) {
-                    Picker(L10n.t("theme"), selection: $store.sceneRaw) {
-                        ForEach(ThemeScene.allCases, id: \.rawValue) { scene in
-                            Text(scene.label).tag(scene.rawValue)
-                        }
-                    }
-                    .pickerStyle(.segmented)
+                Section(L10n.t("theme_mode")) {
                     Picker(L10n.t("theme_mode"), selection: $store.modeRaw) {
                         ForEach(ThemeMode.allCases, id: \.rawValue) { mode in
                             Text(mode.label).tag(mode.rawValue)
@@ -377,7 +364,6 @@ struct MeView: View {
                     Text("\(L10n.t("brand")) 2.0.2").font(.caption).foregroundStyle(.secondary)
                 }
             }
-            .scrollContentBackground(.hidden)
             .navigationTitle(L10n.t("tab_me"))
             .navigationBarTitleDisplayMode(.inline)
             .onAppear { currentIcon = UIApplication.shared.alternateIconName }

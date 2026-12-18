@@ -12,13 +12,9 @@ final class Store: ObservableObject {
     @Published var updates: [UpdateInfo] = []
     @Published var loading = false
     @Published var errorText: String?
-    @AppStorage("themeScene") var sceneRaw: String = ThemeScene.bamboo.rawValue {
-        didSet { objectWillChange.send() }
-    }
     @AppStorage("themeMode") var modeRaw: String = ThemeMode.follow.rawValue {
         didSet { objectWillChange.send() }
     }
-    var scene: ThemeScene { ThemeScene(rawValue: sceneRaw) ?? .bamboo }
     var mode: ThemeMode { ThemeMode(rawValue: modeRaw) ?? .follow }
     func isDark(system: ColorScheme) -> Bool {
         switch mode {

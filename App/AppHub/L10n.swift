@@ -48,7 +48,7 @@ enum L10n {
         "history": ["下載歷史", "下载历史", "Download History"],
         "tools": ["側載工具", "侧载工具", "Sideload Tools"],
         "language": ["語言", "语言", "Language"],
-        "theme": ["主題 · 歲寒三友", "主题 · 岁寒三友", "Theme · Winter Trio"],
+        "theme": ["外觀", "外观", "Appearance"],
         "theme_mode": ["深淺", "深浅", "Appearance"],
         "app_icon": ["App 圖標", "App 图标", "App Icon"],
         "icon_main": ["朱紅印章", "朱红印章", "Vermilion Seal"],

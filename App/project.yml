@@ -9,7 +9,9 @@ targets:
     platform: iOS
     deploymentTarget: "26.0"
     sources:
-      - AppHub
+      - path: AppHub
+        excludes:
+          - "Resources/bg-*.txt"
     preBuildScripts:
       - name: Build Rust Core
         script: 'sh "$SRCROOT/build-rust.sh"'
