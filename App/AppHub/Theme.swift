@@ -54,15 +54,24 @@ struct ThemeBackground: View {
 
     var body: some View {
         let dark = store.isDark(system: systemScheme)
-        ZStack {
-            (dark ? Color.black : Color(red: 0.95, green: 0.93, blue: 0.89))
-            if let image = ThemeImage.image(scene: store.scene, dark: dark) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
+        // 背景图是横图，scaledToFill 在竖屏下报告宽度远超屏幕，
+        // 必须用 GeometryReader 钉死尺寸并裁剪，否则会撑宽整个 ZStack，
+        // 把 TabView 内容推到屏幕外（2.0.0 真机全黑只剩中间标签即此因）。
+        GeometryReader { geo in
+            ZStack {
+                (dark ? Color.black : Color(red: 0.95, green: 0.93, blue: 0.89))
+                if let image = ThemeImage.image(scene: store.scene, dark: dark) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .clipped()
+                }
+                // 遮罩保证小字清晰可读
+                (dark ? Color.black.opacity(0.38) : Color.white.opacity(0.52))
             }
-            // 遮罩保证小字清晰可读
-            (dark ? Color.black.opacity(0.38) : Color.white.opacity(0.52))
+            .frame(width: geo.size.width, height: geo.size.height)
+            .clipped()
         }
         .ignoresSafeArea()
     }

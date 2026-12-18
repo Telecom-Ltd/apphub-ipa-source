@@ -82,7 +82,15 @@ struct HomeView: View {
                     if store.loading {
                         ProgressView(L10n.t("loading"))
                     } else if let e = store.errorText {
-                        ContentUnavailableView(e, systemImage: "wifi.slash")
+                        ContentUnavailableView {
+                            Label(e, systemImage: "wifi.slash")
+                        } actions: {
+                            Button(L10n.t("retry")) {
+                                Task { await store.refresh() }
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(accent)
+                        }
                     }
                 }
             }
@@ -172,6 +180,24 @@ struct NewsView: View {
             .scrollContentBackground(.hidden)
             .navigationTitle(L10n.t("tab_news"))
             .refreshable { await store.refresh() }
+            .overlay {
+                if store.news.isEmpty {
+                    if store.loading {
+                        ProgressView(L10n.t("loading"))
+                    } else {
+                        ContentUnavailableView {
+                            Label(store.errorText ?? L10n.t("empty"),
+                                  systemImage: "wifi.slash")
+                        } actions: {
+                            Button(L10n.t("retry")) {
+                                Task { await store.refresh() }
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(accent)
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -301,7 +327,7 @@ struct MeView: View {
                         Text("\(s.apps) \(L10n.t("apps_count")) · ↓ \(s.downloads)")
                             .font(.caption).foregroundStyle(.secondary)
                     }
-                    Text("源集 YuanJi 2.0.0").font(.caption).foregroundStyle(.secondary)
+                    Text("源集 YuanJi 2.0.1").font(.caption).foregroundStyle(.secondary)
                 }
             }
             .scrollContentBackground(.hidden)
