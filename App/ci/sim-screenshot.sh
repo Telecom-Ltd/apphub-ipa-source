@@ -9,6 +9,13 @@ echo "== device types =="
 xcrun simctl list devicetypes | head -30
 
 # 编译模拟器版（Rust 核心由 build-rust.sh 按 PLATFORM_NAME 选模拟器 target）
+# 只编 runner 本机架构：generic destination 在 Release 下会同时编 arm64+x86_64，
+# 而 Rust 静态库只有本机架构一份，另一架构链接必失败（exit 65）。
+case "$(uname -m)" in
+  arm64) SIM_ARCH=arm64 ;;
+  *) SIM_ARCH=x86_64 ;;
+esac
+echo "sim arch: $SIM_ARCH"
 xcodebuild \
   -project AppHub.xcodeproj \
   -scheme AppHub \
@@ -16,6 +23,8 @@ xcodebuild \
   -sdk iphonesimulator \
   -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath build-sim \
+  ARCHS="$SIM_ARCH" \
+  ONLY_ACTIVE_ARCH=YES \
   CODE_SIGNING_ALLOWED=NO \
   CODE_SIGNING_REQUIRED=NO \
   build
