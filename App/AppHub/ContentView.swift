@@ -35,7 +35,12 @@ struct HomeView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            // 分类条放 VStack 顶部，不要用 safeAreaInset 挂在 List 上：
+            // 那样大标题区会空占一大片高度且标题不渲染（2.0.1 模拟器截图顶栏留白即此因），
+            // 五个标签统一 inline 标题保持顶栏紧凑。
+            VStack(spacing: 0) {
+                categoryChips
+                List {
                 if !store.updates.isEmpty {
                     Section(L10n.t("updates_available")) {
                         ForEach(store.updates) { u in
@@ -62,6 +67,7 @@ struct HomeView: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .navigationTitle("源集")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
@@ -75,7 +81,6 @@ struct HomeView: View {
                     }
                 }
             }
-            .safeAreaInset(edge: .top) { categoryChips }
             .refreshable { await store.refresh() }
             .overlay {
                 if store.apps.isEmpty {
@@ -92,6 +97,7 @@ struct HomeView: View {
                             .tint(accent)
                         }
                     }
+                }
                 }
             }
         }
@@ -129,6 +135,7 @@ struct SourcesView: View {
             }
             .scrollContentBackground(.hidden)
             .navigationTitle(L10n.t("tab_sources"))
+            .navigationBarTitleDisplayMode(.inline)
             .refreshable { await store.refresh() }
         }
     }
@@ -145,6 +152,7 @@ struct SearchView: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .navigationTitle(L10n.t("tab_search"))
+            .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $query, prompt: L10n.t("search_hint"))
         }
     }
@@ -179,6 +187,7 @@ struct NewsView: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .navigationTitle(L10n.t("tab_news"))
+            .navigationBarTitleDisplayMode(.inline)
             .refreshable { await store.refresh() }
             .overlay {
                 if store.news.isEmpty {
@@ -327,11 +336,12 @@ struct MeView: View {
                         Text("\(s.apps) \(L10n.t("apps_count")) · ↓ \(s.downloads)")
                             .font(.caption).foregroundStyle(.secondary)
                     }
-                    Text("源集 YuanJi 2.0.1").font(.caption).foregroundStyle(.secondary)
+                    Text("源集 YuanJi 2.0.2").font(.caption).foregroundStyle(.secondary)
                 }
             }
             .scrollContentBackground(.hidden)
             .navigationTitle(L10n.t("tab_me"))
+            .navigationBarTitleDisplayMode(.inline)
             .onAppear { currentIcon = UIApplication.shared.alternateIconName }
             .refreshable { await store.refresh() }
         }
