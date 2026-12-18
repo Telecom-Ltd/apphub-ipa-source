@@ -64,14 +64,15 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: AppHub-ipa
-          path: App/AppHub.ipa
-
-      - name: Publish release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="apphub-v1.0.0-${{ github.run_number }}"
-          gh release create "$TAG" App/AppHub.ipa \
-            --title "源集 YuanJi $TAG" \
-            --notes "源集（应用源 AppHub 原生 App，最低 iOS 26，未签名 IPA，用 TrollStore / AltStore / SideStore 安装）。" \
-            || gh release upload "$TAG" App/AppHub.ipa --clobber
+            path: App/AppHub.ipa
+  
+        - name: Publish release
+        if: github.event_name == 'workflow_dispatch'
+          env:
+            GH_TOKEN: ${{ github.token }}
+          run: |
+            TAG="apphub-v2.0.0-${{ github.run_number }}"
+            gh release create "$TAG" App/AppHub.ipa \
+              --title "源集 YuanJi $TAG" \
+              --notes "源集（应用源 AppHub 原生 App，最低 iOS 26，未签名 IPA，用 TrollStore / AltStore / SideStore 安装）。" \
+              || gh release upload "$TAG" App/AppHub.ipa --clobber
