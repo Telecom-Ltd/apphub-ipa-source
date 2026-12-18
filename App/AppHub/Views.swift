@@ -155,6 +155,8 @@ struct AppDetailView: View {
             }
             .padding()
         }
+        .scrollContentBackground(.hidden)
+        .background { ThemeBackground() }
         .navigationTitle(app.name)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { store.core.recordBrowse(appId: app.id) }
