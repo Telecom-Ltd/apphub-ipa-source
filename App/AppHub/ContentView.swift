@@ -2,8 +2,11 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject var store: Store
+    @Environment(\.colorScheme) private var systemScheme
     var body: some View {
-        TabView {
+        ZStack {
+            ThemeBackground()
+            TabView {
             HomeView()
                 .tabItem { Label(L10n.t("tab_home"), systemImage: "square.grid.2x2.fill") }
             SourcesView()
@@ -15,8 +18,11 @@ struct ContentView: View {
             MeView()
                 .tabItem { Label(L10n.t("tab_me"), systemImage: "person.crop.circle.fill") }
                 .badge(store.updates.count)
+            }
+            .tint(accent)
         }
-        .tint(accent)
+        .preferredColorScheme(store.mode == .follow ? nil
+                              : (store.mode == .dark ? .dark : .light))
         .task { await store.refresh() }
     }
 }
@@ -53,6 +59,7 @@ struct HomeView: View {
                 }
             }
             .listStyle(.plain)
+            .scrollContentBackground(.hidden)
             .navigationTitle("源集")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -111,6 +118,7 @@ struct SourcesView: View {
             List(store.core.sources()) { s in
                 CopySourceRow(source: s)
             }
+            .scrollContentBackground(.hidden)
             .navigationTitle(L10n.t("tab_sources"))
             .refreshable { await store.refresh() }
         }
@@ -126,6 +134,7 @@ struct SearchView: View {
                 NavigationLink { AppDetailView(app: app) } label: { AppRow(app: app) }
             }
             .listStyle(.plain)
+            .scrollContentBackground(.hidden)
             .navigationTitle(L10n.t("tab_search"))
             .searchable(text: $query, prompt: L10n.t("search_hint"))
         }
@@ -159,6 +168,7 @@ struct NewsView: View {
                 .padding(.vertical, 4)
             }
             .listStyle(.plain)
+            .scrollContentBackground(.hidden)
             .navigationTitle(L10n.t("tab_news"))
             .refreshable { await store.refresh() }
         }
@@ -233,6 +243,20 @@ struct MeView: View {
                         }
                     }
                 }
+                Section(L10n.t("theme")) {
+                    Picker(L10n.t("theme"), selection: $store.sceneRaw) {
+                        ForEach(ThemeScene.allCases, id: \.rawValue) { scene in
+                            Text(scene.label).tag(scene.rawValue)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    Picker(L10n.t("theme_mode"), selection: $store.modeRaw) {
+                        ForEach(ThemeMode.allCases, id: \.rawValue) { mode in
+                            Text(mode.label).tag(mode.rawValue)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                }
                 Section(L10n.t("language")) {
                     Picker(L10n.t("language"), selection: $store.langRaw) {
                         ForEach(Lang.allCases, id: \.rawValue) { lang in
@@ -250,6 +274,7 @@ struct MeView: View {
                     Text("源集 YuanJi 2.0.0").font(.caption).foregroundStyle(.secondary)
                 }
             }
+            .scrollContentBackground(.hidden)
             .navigationTitle(L10n.t("tab_me"))
             .refreshable { await store.refresh() }
         }

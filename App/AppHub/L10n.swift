@@ -44,6 +44,8 @@ enum L10n {
         "history": ["下載歷史", "下载历史", "Download History"],
         "tools": ["側載工具", "侧载工具", "Sideload Tools"],
         "language": ["語言", "语言", "Language"],
+        "theme": ["主題 · 歲寒三友", "主题 · 岁寒三友", "Theme · Winter Trio"],
+        "theme_mode": ["深淺", "深浅", "Appearance"],
         "empty": ["暫無內容", "暂无内容", "Nothing here yet"],
         "updates_available": ["收藏應用有新版", "收藏应用有新版", "Favorite updates"],
         "share": ["分享 / 存檔案", "分享 / 存文件", "Share / Save"],
