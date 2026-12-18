@@ -13,8 +13,15 @@ if ! command -v cargo >/dev/null 2>&1; then
   curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
   export PATH="$HOME/.cargo/bin:$PATH"
 fi
-rustup target add aarch64-apple-ios
+# 真机 aarch64-apple-ios；模拟器按 runner 架构选 sim target（CI 截图验证用）
+if [ "${PLATFORM_NAME:-iphoneos}" = "iphonesimulator" ]; then
+  if [ "$(uname -m)" = "arm64" ]; then TARGET=aarch64-apple-ios-sim; else TARGET=x86_64-apple-ios; fi
+else
+  TARGET=aarch64-apple-ios
+fi
+echo "rust target: $TARGET (platform ${PLATFORM_NAME:-iphoneos})"
+rustup target add "$TARGET"
 cd "$SRCROOT/rust/apphub-core"
-cargo build --release --lib --target aarch64-apple-ios
+cargo build --release --lib --target "$TARGET"
 mkdir -p "$SRCROOT/Generated"
-cp target/aarch64-apple-ios/release/libapphub_core.a "$SRCROOT/Generated/"
+cp "target/$TARGET/release/libapphub_core.a" "$SRCROOT/Generated/"
