@@ -1,0 +1,44 @@
+{
+  "categories": [
+    {
+      "name": "工具与巨魔",
+      "slug": "tools",
+      "icon": "",
+      "count": 98,
+      "source_url": "https://ipa.vrrc.ccwu.cc/source/tools.json",
+      "page_url": "https://ipa.vrrc.ccwu.cc/?cat=%E5%B7%A5%E5%85%B7%E4%B8%8E%E5%B7%A8%E9%AD%94"
+    },
+    {
+      "name": "影音娱乐",
+      "slug": "media",
+      "icon": "",
+      "count": 24,
+      "source_url": "https://ipa.vrrc.ccwu.cc/source/media.json",
+      "page_url": "https://ipa.vrrc.ccwu.cc/?cat=%E5%BD%B1%E9%9F%B3%E5%A8%B1%E4%B9%90"
+    },
+    {
+      "name": "社交聊天",
+      "slug": "social",
+      "icon": "",
+      "count": 7,
+      "source_url": "https://ipa.vrrc.ccwu.cc/source/social.json",
+      "page_url": "https://ipa.vrrc.ccwu.cc/?cat=%E7%A4%BE%E4%BA%A4%E8%81%8A%E5%A4%A9"
+    },
+    {
+      "name": "生活办公",
+      "slug": "life",
+      "icon": "",
+      "count": 6,
+      "source_url": "https://ipa.vrrc.ccwu.cc/source/life.json",
+      "page_url": "https://ipa.vrrc.ccwu.cc/?cat=%E7%94%9F%E6%B4%BB%E5%8A%9E%E5%85%AC"
+    },
+    {
+      "name": "其他",
+      "slug": "other",
+      "icon": "",
+      "count": 19,
+      "source_url": "https://ipa.vrrc.ccwu.cc/source/other.json",
+      "page_url": "https://ipa.vrrc.ccwu.cc/?cat=%E5%85%B6%E4%BB%96"
+    }
+  ]
+}

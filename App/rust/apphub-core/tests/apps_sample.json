@@ -1,0 +1,47 @@
+{
+  "total": 154,
+  "page": 1,
+  "per_page": 2,
+  "apps": [
+    {
+      "id": 269,
+      "name": "X",
+      "bundle_id": "com.atebits.Tweetie2",
+      "version": "12.53",
+      "build": "29",
+      "min_os": "15.4",
+      "size": 301787080,
+      "category": "社交聊天",
+      "cached": true,
+      "downloads": 0,
+      "filename": "X_Twitter_12.53_NFB7421_秋名山.ipa",
+      "description": "📱 X(推特) -NFB版\n\n📌 注入多功能 NFB插件，推特增强插件，超多自定义功能，插件入口：长按首页顶部X图标。\n\n✔ 签名工具推荐 LCSign 简单好用。\n\n🔄 更新：\n⏺ 插件入口：长按推特首页顶部X图标\n\n\n\n🚗 #秋名山 #社交 #Twitter #推特 #BHT #NFB #NFX",
+      "source": "@ae86_ios/21443",
+      "icon_url": "https://ipa.vrrc.ccwu.cc/icon/269",
+      "download_url": "https://ipa.vrrc.ccwu.cc/download/269",
+      "detail_url": "https://ipa.vrrc.ccwu.cc/app/269",
+      "category_source_url": "https://ipa.vrrc.ccwu.cc/source/social.json",
+      "updated_at": 1797594560
+    },
+    {
+      "id": 268,
+      "name": "直板也要玻璃",
+      "bundle_id": "com.vct.glassforslabs",
+      "version": "2.1.1",
+      "build": "22",
+      "min_os": "26.0",
+      "size": 7873312,
+      "category": "工具与巨魔",
+      "cached": true,
+      "downloads": 2,
+      "filename": "直板也要玻璃_2.1.1@巨魔商店.ipa",
+      "description": "😀 直板也要玻璃 2.1.1\n• 新增「企业微信」液态，\n• 修复小红书开启后反而失效的问题\n• 修复重签后启动白屏 / 黑屏问题\n• 修复部分自签安装打开「来源与致谢」「备份与恢复」卡死的问题。\n• 新增「备份与恢复」：可开启 iCloud 云盘镜像，或导出 / 导入 .zbbackup 备份包，卸载重装后也能找回备份。\n• 新增「检查更新」\n• 升级到本版本后首次启动弹出「新功能」卡片，强调严禁倒卖。\n• TikTok 改为只读检查，不再写入配置，可清理旧版本遗留备份。\n• 优化模块架构与构建流程，新增 CI 编译检查。\n🐱 GlassForSlabs  ✈️ 开发者",
+      "source": "@iOS_TrollStore/8526",
+      "icon_url": "https://ipa.vrrc.ccwu.cc/icon/268",
+      "download_url": "https://ipa.vrrc.ccwu.cc/download/268",
+      "detail_url": "https://ipa.vrrc.ccwu.cc/app/268",
+      "category_source_url": "https://ipa.vrrc.ccwu.cc/source/tools.json",
+      "updated_at": 1797586478
+    }
+  ]
+}

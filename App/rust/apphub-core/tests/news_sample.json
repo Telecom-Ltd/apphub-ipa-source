@@ -1,0 +1,144 @@
+{
+  "news": [
+    {
+      "tag": "安全资讯",
+      "date": "2026-12-17",
+      "source": "ESET",
+      "title": "ESET 揭露 iOS 恶意软件 DarkSwordBroker：伪装免费 VPN 窃取钥匙串",
+      "points": [
+        "12 月 17 日 ESET 披露，诈骗投资平台 AuroraEx 通过网站分发伪装成免费 VPN「AuraTunnel」的未签名 IPA，诱导用户侧载",
+        "滥用 DarkSword 内核漏洞（CVE-2025-43520，已在 iOS 26.1 / 18.7.2 修复）或沙箱逃逸，窃取钥匙串、备忘录及 150 多个加密钱包应用数据",
+        "样本最早 10 月 29 日出现，界面含中文元素，ESET 认为中文用户可能是主要目标之一",
+        "提醒：不要按陌生「客服」指引侧载 IPA；已装 AuraTunnel 者应删除应用与不明描述文件、更新系统并更换重要密码"
+      ],
+      "url": "https://www.eset.com/blog/en/research/trading-trouble-ghostbroker-roots-android-devices-darkswordbroker-targets-ios/",
+      "link": "ESET 报道"
+    },
+    {
+      "tag": "系统动态",
+      "date": "2026-12-17",
+      "source": "Apple · MacRumors",
+      "title": "iOS 27.4 首个公开测试版推送",
+      "points": [
+        "12 月 17 日推送，距 15 日开发者 beta 1 仅两天，无需开发者账号即可加入公开测试",
+        "主要变化仍是 Safari 图片搜索，以及爱尔兰、南非、澳大利亚英语 Siri AI 语音语速与表现力调节",
+        "MacRumors 称 27.4 为小幅更新，正式版时间未公布",
+        "提醒：依赖逃逸工具或等越狱者不要急于升级，hotd0g 在 27.4 beta 中据报仍未修复，升级前先确认兼容"
+      ],
+      "url": "https://www.macrumors.com/2026/12/17/apple-seeds-first-ios-27-4-public-beta/",
+      "link": "MacRumors 报道"
+    },
+    {
+      "tag": "安全资讯",
+      "date": "2026-12-16",
+      "source": "Revealer Project · OneJailbreak",
+      "title": "Slopamine 演示：Terminus + A12/A13 SPTM 绕过拼出 iOS 27 越狱",
+      "points": [
+        "Revealer 发布短演示 Slopamine，Terminus 内核读写结合硬件级 Momentarius SPTM 绕过",
+        "仅限 A12/A13：iPhone XS/XR、11 系列与 SE（第二代），首发预计不扩到其他机型",
+        "团队称只是内部测试演示，正与 Dopamine 团队协调稳定性，尚非公开工具发布",
+        "A14 及更新机型仍无 SPTM 绕过，内核读写只能做注入等有限修改，完整越狱未确认"
+      ],
+      "url": "https://onejailbreak.com/blog/dopamine-combines-terminus-with-a12-a13-sptm-bypass/",
+      "link": "OneJailbreak 报道"
+    },
+    {
+      "tag": "安全资讯",
+      "date": "2026-12-15",
+      "source": "Mysk · 9to5Mac",
+      "title": "iOS 27.3 私密中继回归 IP 泄漏：WebTransport 绕过中继",
+      "points": [
+        "研究者 Talal Haj Bakry 与 Tommy Mysk 称，27.3 中 WebTransport 再次绕过 iCloud 私密中继，网站可看到设备真实 IP",
+        "该泄漏曾在 iOS 26.6.1 修复并保持到 27.2.1，原漏洞编号 CVE-2026-65352",
+        "研究者推测 WebTransport 代理改动分支未合并此前的私密中继修复，苹果尚未公开回应",
+        "临时防护：开启锁定模式可禁用 WebTransport，或使用全设备隧道 VPN，不要只依赖私密中继"
+      ],
+      "url": "https://9to5mac.com/2026/12/15/icloud-private-relay-privacy-failure-is-back-in-ios-27-3/",
+      "link": "9to5Mac 报道"
+    },
+    {
+      "tag": "安全资讯",
+      "date": "2026-12-15",
+      "source": "Revealer Project · OneJailbreak",
+      "title": "Terminus 范围修正为 iOS 27.0–27.2.1，暂无 SPTM 绕过",
+      "points": [
+        "团队修正支持范围，27.0.1 已确认可用，26.x 可能受影响，18.x 不受影响",
+        "团队称只有内核读写、没有 SPTM 绕过，A14 及更新机型的完整越狱尚未确认",
+        "Dopamine 作者 opa 表示有兴趣，可能适配 27.0.1 等较旧版本",
+        "建议留在尽可能低的版本；DelayOTA 到 27.0.1 窗口约至 2027 年 1 月 23 日，27.2.1 约至 3 月 13 日"
+      ],
+      "url": "https://onejailbreak.com/blog/ios-27-jailbreak-devices-tested-and-when-you-should-update/",
+      "link": "OneJailbreak 报道"
+    },
+    {
+      "tag": "系统动态",
+      "date": "2026-12-15",
+      "source": "Apple · MacRumors",
+      "title": "iOS 27.4 beta 1 推送，hotd0g 据报仍未修复",
+      "points": [
+        "12 月 15 日向开发者推送，构建号 24D5036h，27.3 正式版次日即开启测试",
+        "MacRumors 引述用户反馈称 hotd0g 在 27.4 beta 1 中仍未修复，暂无已知攻击",
+        "Safari 新增图片搜索，预计以修复与性能优化为主，公开测试版尚未推出",
+        "提醒：依赖逃逸工具者升级前先确认兼容，日常使用只装可信来源 IPA"
+      ],
+      "url": "https://www.macrumors.com/2026/12/15/first-ios-27-4-beta-now-available/",
+      "link": "MacRumors 报道"
+    },
+    {
+      "tag": "安全资讯",
+      "date": "2026-12-15",
+      "source": "Binance · BlockBeats",
+      "title": "Binance 发布 hotd0g 安全警报：排查非 App Store 应用",
+      "points": [
+        "12 月 15 日警报称恶意 App 可读写其他应用本地文件与相册内容",
+        "研究者称影响 iOS 15.0–27.3 RC，警报发布时苹果尚未推出修复补丁",
+        "建议删除来源不明的非 App Store 应用与不认识的设备管理配置",
+        "仅打开网页不会触发；修复只会经系统更新推送，无需另装修复工具"
+      ],
+      "url": "https://en.theblockbeats.news/flash/382866",
+      "link": "BlockBeats 报道"
+    },
+    {
+      "tag": "安全资讯",
+      "date": "2026-12-14",
+      "source": "Revealer Project · OneJailbreak",
+      "title": "Terminus 演示 iOS 27.1–27.2.1 内核读写",
+      "points": [
+        "Revealer 团队发布约一分钟演示，覆盖 iPhone 11 至 iPhone Duo",
+        "演示含 KASLR 绕过、rematerialize 与定位 SpringBoard 步骤",
+        "团队称正式发布临近，目前尚无 GitHub 链接与详细 writeup",
+        "内核读写只是基础原语，不等于完整越狱，暂无面向用户的工具"
+      ],
+      "url": "https://onejailbreak.com/blog/revealer-demos-terminus-kernel-exploit-on-ios-27-2-1/",
+      "link": "OneJailbreak 报道"
+    },
+    {
+      "tag": "系统动态",
+      "date": "2026-12-14",
+      "source": "Apple · MacRumors · lostfnm",
+      "title": "iOS 27.3 正式版发布，hotd0g 疑似仍未修复",
+      "points": [
+        "12 月 14 日正式推送，构建号 24C69，RC 为 24C65",
+        "研究者 lostfnm 表示 hotd0g 在正式版中疑似仍未修复",
+        "安全说明未列 hotd0g 修复，暂无 CVE，苹果未公开回应",
+        "提醒：只安装可信来源 IPA，升级前确认逃逸工具兼容性"
+      ],
+      "url": "https://www.macrumors.com/2026/12/14/apple-releases-ios-27-3/",
+      "link": "MacRumors 报道"
+    },
+    {
+      "tag": "工具更新",
+      "date": "2026-12-14",
+      "source": "ceoca",
+      "title": "Vehicle v1.1 发布：不再需要 pairing / localdev",
+      "points": [
+        "新增状态栏调整与 hotd0g 支持",
+        "多项与隔空投送相关的机制重新设计",
+        "作者确认支持在 LiveContainer 中使用",
+        "面向 iOS 26–27 的工具箱，iOS 27.0–27.3b1 体验最佳"
+      ],
+      "url": "https://github.com/794pn2s6fh-hub/Vehicle",
+      "link": "GitHub · 794pn2s6fh-hub/Vehicle"
+    }
+  ]
+}

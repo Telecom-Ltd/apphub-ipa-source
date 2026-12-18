@@ -1,0 +1,87 @@
+import Foundation
+import SwiftUI
+
+@MainActor
+final class Store: ObservableObject {
+    let core: Core
+    @Published var apps: [AppItem] = []
+    @Published var categories: [Category] = []
+    @Published var news: [NewsItem] = []
+    @Published var stats: Stats?
+    @Published var favorites: [Favorite] = []
+    @Published var updates: [UpdateInfo] = []
+    @Published var loading = false
+    @Published var errorText: String?
+    @AppStorage("lang") var langRaw: String = Lang.hant.rawValue {
+        didSet { L10n.lang = Lang(rawValue: langRaw) ?? .hant; objectWillChange.send() }
+    }
+
+    init() {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("YuanJi", isDirectory: true)
+        core = Core(dataDir: dir.path)
+        L10n.lang = Lang(rawValue: langRaw) ?? .hant
+        apps = core.cachedApps()
+        favorites = core.favorites()
+        updates = core.favoriteUpdates()
+    }
+
+    func refresh() async {
+        if loading { return }
+        loading = true
+        defer { loading = false }
+        let core = self.core
+        do {
+            let (apps, cats, news, stats) = try await Task.detached(priority: .userInitiated) {
+                (try core.refreshApps(), try core.refreshCategories(),
+                 try core.refreshNews(), try core.refreshStats())
+            }.value
+            self.apps = apps
+            self.categories = cats
+            self.news = news
+            self.stats = stats
+            self.errorText = nil
+        } catch {
+            if apps.isEmpty { errorText = "\(error)" }
+        }
+        favorites = core.favorites()
+        updates = core.favoriteUpdates()
+    }
+
+    func filtered(query: String, category: String, sort: String) -> [AppItem] {
+        core.search(query: query, category: category, sort: sort)
+    }
+
+    func toggleFavorite(_ app: AppItem) {
+        _ = core.toggleFavorite(app: app)
+        favorites = core.favorites()
+        updates = core.favoriteUpdates()
+    }
+
+    func isFavorite(_ app: AppItem) -> Bool {
+        favorites.contains { $0.bundleId == app.bundleId }
+    }
+
+    func appById(_ id: Int64) -> AppItem? { apps.first { $0.id == id } }
+}
+
+extension AppItem: Identifiable {}
+extension Category: Identifiable { public var id: String { slug } }
+extension NewsItem: Identifiable { public var id: String { date + title } }
+extension Favorite: Identifiable { public var id: String { bundleId } }
+extension DownloadRecord: Identifiable { public var id: String { "\(ts)-\(filename)" } }
+extension SourceInfo: Identifiable { public var id: String { url } }
+extension UpdateInfo: Identifiable { public var id: String { bundleId } }
+
+func formatSize(_ bytes: Int64) -> String {
+    let mb = Double(bytes) / 1_048_576
+    if mb >= 1024 { return String(format: "%.2f GB", mb / 1024) }
+    if mb >= 1 { return String(format: "%.1f MB", mb) }
+    return String(format: "%.0f KB", Double(bytes) / 1024)
+}
+
+func formatDate(_ ts: Int64) -> String {
+    let f = DateFormatter()
+    f.dateFormat = "yyyy-MM-dd"
+    return f.string(from: Date(timeIntervalSince1970: TimeInterval(ts)))
+}

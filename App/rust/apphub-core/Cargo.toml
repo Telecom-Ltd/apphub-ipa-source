@@ -1,0 +1,21 @@
+[package]
+name = "apphub-core"
+version = "2.0.0"
+edition = "2021"
+
+[lib]
+name = "apphub_core"
+crate-type = ["staticlib", "cdylib", "lib"]
+
+[dependencies]
+uniffi = { version = "0.28", features = ["cli"] }
+thiserror = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "2", features = ["json"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

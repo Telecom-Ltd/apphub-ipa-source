@@ -1,0 +1,4 @@
+module apphub_coreFFI {
+    header "apphub_coreFFI.h"
+    export *
+}

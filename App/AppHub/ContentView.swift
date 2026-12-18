@@ -1,113 +1,257 @@
 import SwiftUI
-import WebKit
 
-/// 应用源 AppHub native shell (iOS 26+).
-/// The content is the live website; the shell adds native navigation,
-/// pull-to-refresh, IPA download handling and a Liquid Glass tab bar.
 struct ContentView: View {
-    @StateObject private var model = WebModel()
-    @State private var tab: Tab = .home
-
-    enum Tab: String, CaseIterable {
-        case home, sources, search, tools
-        var title: String {
-            switch self {
-            case .home: return "合集"
-            case .sources: return "分类源"
-            case .search: return "搜索"
-            case .tools: return "工具"
-            }
-        }
-        var icon: String {
-            switch self {
-            case .home: return "house.fill"
-            case .sources: return "folder.fill"
-            case .search: return "magnifyingglass"
-            case .tools: return "wrench.and.screwdriver.fill"
-            }
-        }
-        var url: URL {
-            switch self {
-            case .home: return URL(string: "https://ipa.vrrc.ccwu.cc/")!
-            case .sources: return URL(string: "https://ipa.vrrc.ccwu.cc/sources")!
-            case .search: return URL(string: "https://ipa.vrrc.ccwu.cc/#live-search")!
-            case .tools: return URL(string: "https://ipa.vrrc.ccwu.cc/#sideload-tools")!
-            }
-        }
-    }
-
+    @EnvironmentObject var store: Store
     var body: some View {
-        ZStack(alignment: .bottom) {
-            WebView(model: model)
-                .ignoresSafeArea(edges: .bottom)
-
-            if model.isLoading {
-                VStack {
-                    ProgressView()
-                        .controlSize(.large)
-                        .tint(Color(red: 0.71, green: 0.22, blue: 0.16))
-                    Spacer()
-                }
-                .padding(.top, 90)
-            }
-
-            tabBar
-                .padding(.horizontal, 18)
-                .padding(.bottom, 10)
+        TabView {
+            HomeView()
+                .tabItem { Label(L10n.t("tab_home"), systemImage: "square.grid.2x2.fill") }
+            SourcesView()
+                .tabItem { Label(L10n.t("tab_sources"), systemImage: "link.circle.fill") }
+            SearchView()
+                .tabItem { Label(L10n.t("tab_search"), systemImage: "magnifyingglass") }
+            NewsView()
+                .tabItem { Label(L10n.t("tab_news"), systemImage: "newspaper.fill") }
+            MeView()
+                .tabItem { Label(L10n.t("tab_me"), systemImage: "person.crop.circle.fill") }
+                .badge(store.updates.count)
         }
-        .background(Color(red: 0.953, green: 0.929, blue: 0.886))
-        .sheet(item: $model.shareItem) { item in
-            ShareSheet(items: [item.url])
-        }
-    }
-
-    private var tabBar: some View {
-        HStack(spacing: 6) {
-            ForEach(Tab.allCases, id: \.self) { item in
-                Button {
-                    tab = item
-                    model.load(item.url)
-                } label: {
-                    VStack(spacing: 2) {
-                        Image(systemName: item.icon)
-                            .font(.system(size: 19, weight: .semibold))
-                        Text(item.title)
-                            .font(.system(size: 11, weight: .semibold))
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 9)
-                    .foregroundStyle(tab == item ? Color.white : Color.primary.opacity(0.72))
-                    .background {
-                        if tab == item {
-                            Capsule()
-                                .fill(Color(red: 0.71, green: 0.22, blue: 0.16))
-                        }
-                    }
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(6)
-        .glassEffect(.regular, in: Capsule())
+        .tint(accent)
+        .task { await store.refresh() }
     }
 }
 
-struct ShareSheet: UIViewControllerRepresentable {
-    let items: [Any]
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        let vc = UIActivityViewController(activityItems: items,
-                                          applicationActivities: nil)
-        // iPad presents as a popover and crashes without an anchor.
-        if let pop = vc.popoverPresentationController,
-           let window = UIApplication.shared.connectedScenes
-               .compactMap({ $0 as? UIWindowScene }).first?.keyWindow {
-            pop.sourceView = window
-            pop.sourceRect = CGRect(x: window.bounds.midX,
-                                    y: window.bounds.midY,
-                                    width: 0, height: 0)
-            pop.permittedArrowDirections = []
+struct HomeView: View {
+    @EnvironmentObject var store: Store
+    @State private var category = ""
+    @State private var sort = "new"
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if !store.updates.isEmpty {
+                    Section(L10n.t("updates_available")) {
+                        ForEach(store.updates) { u in
+                            if let app = store.appById(u.appId) {
+                                NavigationLink {
+                                    AppDetailView(app: app)
+                                } label: {
+                                    HStack {
+                                        Image(systemName: "arrow.up.circle.fill")
+                                            .foregroundStyle(accent)
+                                        Text("\(u.name) v\(u.oldVersion) → v\(u.newVersion)")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Section {
+                    ForEach(store.filtered(query: "", category: category, sort: sort)) { app in
+                        NavigationLink { AppDetailView(app: app) } label: { AppRow(app: app) }
+                    }
+                }
+            }
+            .listStyle(.plain)
+            .navigationTitle("源集")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Picker(L10n.t("sort_new"), selection: $sort) {
+                            Text(L10n.t("sort_new")).tag("new")
+                            Text(L10n.t("sort_downloads")).tag("downloads")
+                            Text(L10n.t("sort_name")).tag("name")
+                        }
+                    } label: {
+                        Image(systemName: "arrow.up.arrow.down")
+                    }
+                }
+            }
+            .safeAreaInset(edge: .top) { categoryChips }
+            .refreshable { await store.refresh() }
+            .overlay {
+                if store.apps.isEmpty {
+                    if store.loading {
+                        ProgressView(L10n.t("loading"))
+                    } else if let e = store.errorText {
+                        ContentUnavailableView(e, systemImage: "wifi.slash")
+                    }
+                }
+            }
         }
-        return vc
     }
-    func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
+
+    private var categoryChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                chip(L10n.t("all"), value: "")
+                ForEach(store.categories) { c in
+                    chip("\(L10n.category(c.name)) \(c.count)", value: c.name)
+                }
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+        }
+        .background(.bar)
+    }
+
+    private func chip(_ title: String, value: String) -> some View {
+        Button(title) { category = value }
+            .font(.subheadline.weight(category == value ? .semibold : .regular))
+            .padding(.horizontal, 12).padding(.vertical, 6)
+            .background(category == value ? accent : Color.secondary.opacity(0.15), in: Capsule())
+            .foregroundStyle(category == value ? .white : .primary)
+    }
+}
+
+struct SourcesView: View {
+    @EnvironmentObject var store: Store
+    var body: some View {
+        NavigationStack {
+            List(store.core.sources()) { s in
+                CopySourceRow(source: s)
+            }
+            .navigationTitle(L10n.t("tab_sources"))
+            .refreshable { await store.refresh() }
+        }
+    }
+}
+
+struct SearchView: View {
+    @EnvironmentObject var store: Store
+    @State private var query = ""
+    var body: some View {
+        NavigationStack {
+            List(store.filtered(query: query, category: "", sort: "new")) { app in
+                NavigationLink { AppDetailView(app: app) } label: { AppRow(app: app) }
+            }
+            .listStyle(.plain)
+            .navigationTitle(L10n.t("tab_search"))
+            .searchable(text: $query, prompt: L10n.t("search_hint"))
+        }
+    }
+}
+
+struct NewsView: View {
+    @EnvironmentObject var store: Store
+    var body: some View {
+        NavigationStack {
+            List(store.news) { item in
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Text(item.tag)
+                            .font(.caption2.weight(.semibold))
+                            .padding(.horizontal, 6).padding(.vertical, 2)
+                            .background(accent.opacity(0.12), in: Capsule())
+                            .foregroundStyle(accent)
+                        Spacer()
+                        Text(item.date).font(.caption).foregroundStyle(.secondary)
+                    }
+                    Text(item.title).font(.headline)
+                    ForEach(item.points, id: \.self) { p in
+                        Text("• \(p)").font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    if let url = URL(string: item.url) {
+                        Link("\(item.link) · \(item.source)", destination: url)
+                            .font(.caption)
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+            .listStyle(.plain)
+            .navigationTitle(L10n.t("tab_news"))
+            .refreshable { await store.refresh() }
+        }
+    }
+}
+
+struct MeView: View {
+    @EnvironmentObject var store: Store
+    private let tools: [(String, String)] = [
+        ("TrollStore", "https://github.com/opa334/TrollStore"),
+        ("AltStore", "https://altstore.io"),
+        ("SideStore", "https://sidestore.io"),
+        ("SideInstaller", "https://sideinstaller.net"),
+        ("LiveContainer", "https://github.com/khanhduytran0/LiveContainer"),
+    ]
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section(L10n.t("favorites")) {
+                    if store.favorites.isEmpty {
+                        Text(L10n.t("empty")).foregroundStyle(.secondary)
+                    }
+                    ForEach(store.favorites) { fav in
+                        if let app = store.apps.first(where: { $0.bundleId == fav.bundleId }) {
+                            NavigationLink { AppDetailView(app: app) } label: { AppRow(app: app) }
+                        } else {
+                            HStack(spacing: 12) {
+                                AppIconView(url: fav.iconUrl)
+                                VStack(alignment: .leading) {
+                                    Text(fav.name).font(.body.weight(.semibold))
+                                    Text("v\(fav.version)").font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                }
+                Section(L10n.t("recent")) {
+                    let recent = store.core.recentApps()
+                    if recent.isEmpty {
+                        Text(L10n.t("empty")).foregroundStyle(.secondary)
+                    }
+                    ForEach(recent) { app in
+                        NavigationLink { AppDetailView(app: app) } label: { AppRow(app: app) }
+                    }
+                }
+                Section(L10n.t("history")) {
+                    let history = store.core.downloadHistory()
+                    if history.isEmpty {
+                        Text(L10n.t("empty")).foregroundStyle(.secondary)
+                    }
+                    ForEach(history) { r in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(r.name) v\(r.version)").font(.subheadline.weight(.medium))
+                            Text("\(formatSize(r.size)) · \(formatDate(r.ts))")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                Section(L10n.t("tools")) {
+                    ForEach(tools, id: \.0) { tool in
+                        if let url = URL(string: tool.1) {
+                            Link(destination: url) {
+                                HStack {
+                                    Text(tool.0).foregroundStyle(.primary)
+                                    Spacer()
+                                    Image(systemName: "arrow.up.right")
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                }
+                Section(L10n.t("language")) {
+                    Picker(L10n.t("language"), selection: $store.langRaw) {
+                        ForEach(Lang.allCases, id: \.rawValue) { lang in
+                            Text(lang.label).tag(lang.rawValue)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                }
+                Section(L10n.t("about")) {
+                    Text(L10n.t("about_text")).font(.subheadline).foregroundStyle(.secondary)
+                    if let s = store.stats {
+                        Text("\(s.apps) \(L10n.t("apps_count")) · ↓ \(s.downloads)")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    Text("源集 YuanJi 2.0.0").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle(L10n.t("tab_me"))
+            .refreshable { await store.refresh() }
+        }
+    }
 }
