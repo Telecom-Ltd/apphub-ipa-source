@@ -71,6 +71,24 @@ enum L10n {
             "源集是应用源 AppHub 的原生 App：浏览、搜索与下载 IPA，订阅源可导入 AltStore / SideStore 自动更新。内容来自网络，仅供学习交流。",
             "YuanJi is the native app for AppHub: browse, search and download IPAs, or import the source into AltStore / SideStore for auto-updates.",
         ],
+        // 数据来源署名
+        "data_sources": ["資料來源", "数据来源", "Data Sources"],
+        "data_sources_intro": [
+            "應用數據來自以下 Telegram 頻道，經應用源 AppHub 整理同步：",
+            "应用数据来自以下 Telegram 频道，经应用源 AppHub 整理同步：",
+            "App data comes from the following Telegram channels, curated and synced via AppHub:",
+        ],
+        "source_website": ["官方網站", "官方网站", "Website"],
+        "disclaimer": [
+            "本站僅供學習交流 · 內容來自網絡，如有侵權請聯繫刪除",
+            "本站仅供学习交流 · 内容来自网络，如有侵权请联系删除",
+            "For learning and discussion only · Content comes from the internet; contact us for removal if it infringes your rights.",
+        ],
+        "source_credit": [
+            "數據來源：@iOS_TrollStore · @ae86_ios · @huamidev",
+            "数据来源：@iOS_TrollStore · @ae86_ios · @huamidev",
+            "Source: @iOS_TrollStore · @ae86_ios · @huamidev",
+        ],
         // 工单
         "tickets": ["工單", "工单", "Tickets"],
         "tickets_sub": ["問題反饋與進度查詢", "问题反馈与进度查询", "Report issues & track progress"],

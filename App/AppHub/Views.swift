@@ -152,6 +152,10 @@ struct AppDetailView: View {
                           systemImage: copied ? "checkmark" : "doc.on.doc")
                 }
                 .buttonStyle(.bordered)
+
+                Text(L10n.t("source_credit"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             .padding()
         }

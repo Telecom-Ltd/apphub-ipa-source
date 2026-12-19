@@ -6,7 +6,7 @@ struct ContentView: View {
     @Environment(\.colorScheme) private var systemScheme
     // CI 截图开关（sim-screenshot.sh 预置 UserDefaults ci_screen=tickets）：
     // 启动直接切到「我的」页并打开工单页验收界面，正常用户不会有这个 default。
-    @State private var tab = ["tickets", "me"].contains(UserDefaults.standard.string(forKey: "ci_screen") ?? "") ? 4 : 0
+    @State private var tab = ["tickets", "me", "about"].contains(UserDefaults.standard.string(forKey: "ci_screen") ?? "") ? 4 : 0
     var body: some View {
             TabView(selection: $tab) {
             HomeView()
@@ -43,7 +43,7 @@ struct ContentView: View {
             await store.refresh()
             // 工单页截图时不弹更新提示，避免遮挡验收画面
             let ci = UserDefaults.standard.string(forKey: "ci_screen")
-            if ci != "tickets" && ci != "update" {
+            if ci != "tickets" && ci != "update" && ci != "about" && ci != "me" {
                 await store.checkForUpdate(manual: false)
             }
         }
@@ -179,8 +179,16 @@ struct SourcesView: View {
     @EnvironmentObject var store: Store
     var body: some View {
         NavigationStack {
-            List(store.core.sources()) { s in
-                CopySourceRow(source: s)
+            List {
+                Section {
+                    ForEach(store.core.sources()) { s in
+                        CopySourceRow(source: s)
+                    }
+                } footer: {
+                    Text(L10n.t("source_credit"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             .navigationTitle(L10n.t("tab_sources"))
             .navigationBarTitleDisplayMode(.inline)
@@ -309,6 +317,7 @@ struct MeView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             List {
                 Section {
                     Button {
@@ -439,12 +448,57 @@ struct MeView: View {
                     Text("\(L10n.t("brand")) \(Store.currentVersion)")
                         .font(.caption).foregroundStyle(.secondary)
                 }
+                Section(L10n.t("data_sources")) {
+                    Text(L10n.t("data_sources_intro"))
+                        .font(.subheadline).foregroundStyle(.secondary)
+                        .id("data-sources")
+                    ForEach([("iOS_TrollStore", "https://t.me/iOS_TrollStore"),
+                             ("ae86_ios", "https://t.me/ae86_ios"),
+                             ("huamidev", "https://t.me/huamidev")], id: \.0) { channel in
+                        if let url = URL(string: channel.1) {
+                            Link(destination: url) {
+                                HStack(spacing: 10) {
+                                    Image(systemName: "paperplane.fill")
+                                        .foregroundStyle(accent)
+                                    Text("@\(channel.0)").foregroundStyle(.primary)
+                                    Spacer()
+                                    Image(systemName: "arrow.up.right")
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                    if let url = URL(string: "https://ipa.vrrc.ccwu.cc") {
+                        Link(destination: url) {
+                            HStack(spacing: 10) {
+                                Image(systemName: "globe")
+                                    .foregroundStyle(accent)
+                                Text(L10n.t("source_website")).foregroundStyle(.primary)
+                                Spacer()
+                                Text("ipa.vrrc.ccwu.cc")
+                                    .font(.caption).foregroundStyle(.secondary)
+                                Image(systemName: "arrow.up.right")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    Text(L10n.t("disclaimer"))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
             }
             .navigationTitle(L10n.t("tab_me"))
             .navigationBarTitleDisplayMode(.inline)
             .listRowSeparatorTint(Color.primary.opacity(0.28))
             .navigationDestination(isPresented: $showTickets) { TicketsView() }
-            .onAppear { currentIcon = UIApplication.shared.alternateIconName }
+            .onAppear {
+                currentIcon = UIApplication.shared.alternateIconName
+                // CI 截图开关 ci_screen=about 时滚到「数据来源」区块验收署名
+                if UserDefaults.standard.string(forKey: "ci_screen") == "about" {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                        withAnimation { proxy.scrollTo("data-sources", anchor: .top) }
+                    }
+                }
+            }
             .alert(L10n.t("icon_switch_failed"), isPresented: $iconError) {
                 Button("OK", role: .cancel) {}
             }
@@ -454,6 +508,7 @@ struct MeView: View {
                 Button("OK", role: .cancel) {}
             }
             .refreshable { await store.refresh() }
+            }
         }
     }
 }

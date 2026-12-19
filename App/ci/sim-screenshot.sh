@@ -106,6 +106,29 @@ xcrun simctl launch "$UDID" com.jrr.apphub
 sleep 12
 xcrun simctl io "$UDID" screenshot ci-shots/update.png
 
+# 关于页数据来源署名截图：ci_screen=about 时 App 切到「我的」并滚到数据来源区块
+xcrun simctl terminate "$UDID" com.jrr.apphub || true
+sleep 2
+xcrun simctl spawn "$UDID" defaults write com.jrr.apphub lang hant || true
+xcrun simctl spawn "$UDID" defaults write com.jrr.apphub ci_screen about || true
+xcrun simctl ui "$UDID" appearance light
+xcrun simctl launch "$UDID" com.jrr.apphub
+sleep 12
+xcrun simctl io "$UDID" screenshot ci-shots/about.png
+
+xcrun simctl ui "$UDID" appearance dark
+sleep 3
+xcrun simctl io "$UDID" screenshot ci-shots/about-dark.png
+
+# 英文关于页：验收署名英文无残留中文
+xcrun simctl terminate "$UDID" com.jrr.apphub || true
+sleep 2
+xcrun simctl spawn "$UDID" defaults write com.jrr.apphub lang en || true
+xcrun simctl ui "$UDID" appearance light
+xcrun simctl launch "$UDID" com.jrr.apphub
+sleep 12
+xcrun simctl io "$UDID" screenshot ci-shots/about-en.png
+
 xcrun simctl spawn "$UDID" defaults delete com.jrr.apphub ci_screen || true
 
 # 主屏幕截图：验收桌面图标非空白
