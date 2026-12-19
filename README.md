@@ -26,7 +26,8 @@ iOS IPA 订阅源网站 + 原生 App「源集」：收集整理 IPA 应用，生
 <p align="center">
   <img src="docs/images/yuanji-light.jpg" width="260" alt="源集浅色模式">
   <img src="docs/images/yuanji-dark.jpg" width="260" alt="源集深色模式">
-  <img src="docs/images/yuanji-en.jpg" width="260" alt="源集英文模式">
+  <img src="docs/images/yuanji-en.jpg" width="260" alt="源集英文模式">  
+  <img src="docs/images/yuanji-me.jpg" width="260" alt="源集我的页">
 </p>
 
 - 五标签：合集 / 分类源 / 搜索 / 资讯 / 我的
@@ -51,6 +52,7 @@ iOS IPA 订阅源网站 + 原生 App「源集」：收集整理 IPA 应用，生
 ### 2.1.0 新增
 
 - **工单系统**：「我的」页圆形客服入口进入，提交工单、看状态徽章与回复流、追加回复；支持输入工单号添加网站上提交的工单，本机保存工单号，下拉刷新同步最新回复
+   <p align="center"><img src="docs/images/yuanji-tickets.jpg" width="260" alt="工单"></p>
 - **版本更新提示**：启动自动检查新版，弹窗显示版本号与更新说明；「立即更新」在 App 内下载新版 IPA 带进度条，下完分享覆盖安装；也可跳浏览器下载，或「稍后」延后提醒（同一版本 24 小时内不重复弹）；「我的 → 关于源集」可手动检查更新并显示当前版本
 - 关于页版本号改为读取 App 本身，不再写死
 
@@ -63,6 +65,8 @@ iOS IPA 订阅源网站 + 原生 App「源集」：收集整理 IPA 应用，生
 ### 热更新
 
 应用列表、分类源、资讯、工单状态等数据全部实时从网站同步：网站上新包、资讯更新、工单回复，App 下拉刷新即是最新内容，无需更新 App。App 本身有新版本时，启动会弹窗提示并显示更新说明，可直接在 App 内下载新版 IPA、分享到 TrollStore / AltStore 覆盖安装（iOS 不允许 App 在运行中替换自身程序，覆盖安装即是同类 App 的标准做法），收藏、历史与工单号都会保留。
+
+<p align="center"><img src="docs/images/yuanji-update.jpg" width="260" alt="更新提示"></p>
 
 ## 技术
 
