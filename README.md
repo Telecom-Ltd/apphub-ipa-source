@@ -56,8 +56,8 @@ iOS IPA 订阅源网站 + 原生 App「源集」：收集整理 IPA 应用，生
 
 ### 下载安装
 
-- 最新版：**2.0.2**（未签名 IPA，最低 iOS 26）
-- 下载：[AppHub.ipa](https://github.com/Telecom-Ltd/apphub-ipa-source/releases/download/apphub-v2.0.0-27/AppHub.ipa)
+- 最新版：**2.1.0**（未签名 IPA，最低 iOS 26）
+- 下载：[AppHub.ipa](https://github.com/Telecom-Ltd/apphub-ipa-source/releases/download/apphub-v2.0.0-38/AppHub.ipa)
 - 安装：TrollStore / AltStore / SideStore
 
 ### 热更新
