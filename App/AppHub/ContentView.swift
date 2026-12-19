@@ -398,13 +398,13 @@ struct MeView: View {
                         }
                         .padding(.vertical, 2)
                     }
-                    Button(role: .destructive) {
+                    Button {
                         confirmClearCache = true
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "trash.circle.fill")
                                 .font(.system(size: 20))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.red.opacity(0.85))
                                 .frame(width: 34)
                             Text(L10n.t("clear_cache")).foregroundStyle(.primary)
                             Spacer()
@@ -582,10 +582,10 @@ struct DownloadsView: View {
                 } header: {
                     Text("\(L10n.t("downloads_total")) \(formatSize(totalBytes))")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.primary.opacity(0.7))
                 } footer: {
                     Text(L10n.t("swipe_delete_hint"))
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(Color.primary.opacity(0.7))
                 }
                 Section {
                     Button(role: .destructive) {
@@ -596,7 +596,7 @@ struct DownloadsView: View {
                             Text(L10n.t("clear_all_downloads"))
                             Spacer()
                             Text(formatSize(totalBytes))
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.caption).foregroundStyle(Color.primary.opacity(0.7))
                         }
                     }
                 }
