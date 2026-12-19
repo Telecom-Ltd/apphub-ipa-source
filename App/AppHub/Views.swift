@@ -153,6 +153,8 @@ struct AppDetailView: View {
         }
         .navigationTitle(app.name)
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { store.fabHiddenCount += 1 }
+        .onDisappear { store.fabHiddenCount -= 1 }
     }
 
     private func infoRow(_ k: String, _ v: String) -> some View {

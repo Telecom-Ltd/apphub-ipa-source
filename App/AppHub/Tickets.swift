@@ -198,6 +198,11 @@ struct TicketsView: View {
             Text("\(L10n.t("ticket_code_is"))\n\(submittedCode ?? "")")
         }
         .task { await load() }
+        .onAppear {
+            store.fabHiddenCount += 1
+            store.markTicketsSeen()
+        }
+        .onDisappear { store.fabHiddenCount -= 1 }
     }
 
     private func load() async {

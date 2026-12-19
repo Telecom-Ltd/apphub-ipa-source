@@ -18,6 +18,11 @@ final class Store: ObservableObject {
     @Published var showUpdate = false
     @Published var checkingUpdate = false
     @Published var manualCheckMessage: String?
+    /// 工单未读回复数（悬浮钮红点）；>0 显示角标
+    @Published var ticketUnread = 0
+    /// 详情/工单等子页打开时隐藏悬浮工单钮（计数防嵌套进出失衡）
+    @Published var fabHiddenCount = 0
+    private var lastAdminReplyCounts: [String: Int] = [:]
 
     /// 当前 App 版本（读 Bundle，不再写死）
     static var currentVersion: String {
@@ -77,6 +82,37 @@ final class Store: ObservableObject {
         }
         downloads = core.downloadHistory()
         refreshCacheBytes()
+        await refreshTicketUnread()
+    }
+
+    /// 查本地工单的客服回复数，与上次已读记录比对算未读。
+    func refreshTicketUnread() async {
+        let core = self.core
+        let codes = Array(core.ticketCodes().prefix(20))
+        if codes.isEmpty { ticketUnread = 0; return }
+        let counts = await Task.detached(priority: .utility) {
+            var out: [String: Int] = [:]
+            for code in codes {
+                if let t = try? core.fetchTicket(code: code) {
+                    out[code] = t.replies.filter { $0.author == "admin" }.count
+                }
+            }
+            return out
+        }.value
+        if counts.isEmpty { return }
+        lastAdminReplyCounts = counts
+        let seen = UserDefaults.standard.dictionary(forKey: "ticketSeenReplies") as? [String: Int] ?? [:]
+        ticketUnread = counts.reduce(0) { $0 + max(0, $1.value - (seen[$1.key] ?? 0)) }
+    }
+
+    /// 点开工单入口即清红点（与网站一致）：把当前客服回复数记为已读。
+    func markTicketsSeen() {
+        if !lastAdminReplyCounts.isEmpty {
+            var seen = UserDefaults.standard.dictionary(forKey: "ticketSeenReplies") as? [String: Int] ?? [:]
+            for (k, v) in lastAdminReplyCounts { seen[k] = v }
+            UserDefaults.standard.set(seen, forKey: "ticketSeenReplies")
+        }
+        ticketUnread = 0
     }
 
     func filtered(query: String, category: String, sort: String) -> [AppItem] {

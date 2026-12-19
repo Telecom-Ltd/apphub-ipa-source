@@ -7,6 +7,7 @@ struct ContentView: View {
     // CI 截图开关（sim-screenshot.sh 预置 UserDefaults ci_screen=tickets）：
     // 启动直接切到「我的」页并打开工单页验收界面，正常用户不会有这个 default。
     @State private var tab = ["tickets", "me", "about", "downloads"].contains(UserDefaults.standard.string(forKey: "ci_screen") ?? "") ? 4 : 0
+    @State private var showTicketSheet = false
     var body: some View {
             TabView(selection: $tab) {
             HomeView()
@@ -27,6 +28,23 @@ struct ContentView: View {
             }
             .tint(accent)
             .environment(\.defaultMinListRowHeight, 40)
+            .overlay(alignment: .bottomTrailing) {
+                if store.fabHiddenCount == 0 {
+                    ticketFab
+                        .padding(.trailing, 16)
+                        .padding(.bottom, 18)
+                }
+            }
+            .sheet(isPresented: $showTicketSheet) {
+                NavigationStack {
+                    TicketsView()
+                        .toolbar {
+                            ToolbarItem(placement: .topBarLeading) {
+                                Button(L10n.t("cancel")) { showTicketSheet = false }
+                            }
+                        }
+                }
+            }
         .preferredColorScheme(store.mode == .follow ? nil
                               : (store.mode == .dark ? .dark : .light))
         .sheet(isPresented: $store.showUpdate) {
@@ -46,6 +64,41 @@ struct ContentView: View {
                 await store.checkForUpdate(manual: false)
             }
         }
+    }
+}
+
+extension ContentView {
+    /// 悬浮工单钮：右下角正圆低饱和深棕半透明 + 白描边气泡（与网站同款），
+    /// 悬在标签栏上方；未读回复红点角标，点开清红点进工单页。
+    var ticketFab: some View {
+        Button {
+            store.markTicketsSeen()
+            showTicketSheet = true
+        } label: {
+            ZStack(alignment: .topTrailing) {
+                ZStack {
+                    Circle()
+                        .fill(Color(red: 0.35, green: 0.27, blue: 0.21).opacity(0.92))
+                    Circle()
+                        .strokeBorder(.white, lineWidth: 1.5)
+                    Image(systemName: "bubble.left")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(.white)
+                }
+                .frame(width: 52, height: 52)
+                .shadow(color: .black.opacity(0.25), radius: 6, y: 3)
+                if store.ticketUnread > 0 {
+                    Text(store.ticketUnread > 9 ? "9+" : "\(store.ticketUnread)")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 5).padding(.vertical, 2)
+                        .background(.red, in: Capsule())
+                        .offset(x: 4, y: -4)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L10n.t("tickets"))
     }
 }
 
@@ -350,7 +403,7 @@ struct MeView: View {
                 }
                 Section {
                     HStack(spacing: 8) {
-                        Text(L10n.t("theme_mode"))
+                        Text(L10n.t("theme_mode")).font(.subheadline)
                         Spacer()
                         ForEach(ThemeMode.allCases, id: \.rawValue) { mode in
                             capsule(mode.label, selected: store.modeRaw == mode.rawValue) {
@@ -360,7 +413,7 @@ struct MeView: View {
                     }
                     .padding(.vertical, 1)
                     HStack(spacing: 8) {
-                        Text(L10n.t("language"))
+                        Text(L10n.t("language")).font(.subheadline)
                         Spacer()
                         ForEach(Lang.allCases, id: \.rawValue) { lang in
                             capsule(lang.label, selected: store.langRaw == lang.rawValue) {
@@ -551,7 +604,9 @@ struct DownloadsView: View {
             Text(L10n.t("clear_all_confirm"))
         }
         .sheet(item: $shareURL) { url in ShareSheet(url: url) }
+        .onDisappear { store.fabHiddenCount -= 1 }
         .onAppear {
+            store.fabHiddenCount += 1
             if store.downloads.isEmpty,
                UserDefaults.standard.string(forKey: "ci_screen") == "downloads" {
                 let now = Int64(Date().timeIntervalSince1970)
