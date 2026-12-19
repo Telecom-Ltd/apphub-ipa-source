@@ -100,6 +100,16 @@ xcrun simctl ui "$UDID" appearance dark
 sleep 3
 xcrun simctl io "$UDID" screenshot ci-shots/downloads-dark.png
 
+# 详情已下载态截图：ci_screen=detail-downloaded 自动打开首个应用详情（mock 已下载）
+xcrun simctl terminate "$UDID" com.jrr.apphub || true
+sleep 2
+xcrun simctl spawn "$UDID" defaults write com.jrr.apphub lang hant || true
+xcrun simctl spawn "$UDID" defaults write com.jrr.apphub ci_screen detail-downloaded || true
+xcrun simctl ui "$UDID" appearance dark
+xcrun simctl launch "$UDID" com.jrr.apphub
+sleep 12
+xcrun simctl io "$UDID" screenshot ci-shots/detail-downloaded.png
+
 # 工单页截图：预置 ci_screen=tickets 后重启，App 自动切到「我的」并打开工单页
 # （语言切回繁体；接口未上线时应是空状态/重试，不许白屏）
 xcrun simctl terminate "$UDID" com.jrr.apphub || true

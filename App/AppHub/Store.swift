@@ -136,6 +136,11 @@ final class Store: ObservableObject {
         return url
     }
 
+    /// 本地已有该应用（任意版本）且文件实际存在的下载记录，最新一条。
+    func localDownload(for app: AppItem) -> DownloadRecord? {
+        downloads.first { $0.appId == app.id && downloadFileExists($0) }
+    }
+
     func downloadFileExists(_ record: DownloadRecord) -> Bool {
         guard let url = downloadFileURL(record.filename) else { return false }
         return FileManager.default.fileExists(atPath: url.path)

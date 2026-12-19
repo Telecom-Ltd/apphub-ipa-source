@@ -79,6 +79,9 @@ enum L10n {
             "Source: @iOS_TrollStore · @ae86_ios · @huamidev",
         ],
 
+        "downloaded": ["已下載", "已下载", "Downloaded"],
+        "redownload": ["重新下載", "重新下载", "Re-download"],
+        "update_to": ["更新到", "更新到", "Update to"],
         // 下载管理 / 清除缓存
         "storage": ["儲存空間", "存储空间", "Storage"],
         "clear_cache": ["清除緩存", "清除缓存", "Clear Cache"],

@@ -60,7 +60,7 @@ struct ContentView: View {
             await store.refresh()
             // 工单页截图时不弹更新提示，避免遮挡验收画面
             let ci = UserDefaults.standard.string(forKey: "ci_screen")
-            if ci != "tickets" && ci != "update" && ci != "about" && ci != "me" && ci != "downloads" {
+            if ci != "tickets" && ci != "update" && ci != "about" && ci != "me" && ci != "downloads" && ci != "detail-downloaded" {
                 await store.checkForUpdate(manual: false)
             }
         }
@@ -106,6 +106,8 @@ struct HomeView: View {
     @EnvironmentObject var store: Store
     @State private var category = ""
     @State private var sort = "new"
+    // CI 截图开关 ci_screen=detail-downloaded 时自动打开首个应用详情（已下载态 mock）
+    @State private var showCIDetail = false
 
     var body: some View {
         NavigationStack {
@@ -166,6 +168,17 @@ struct HomeView: View {
                 }
             }
             .refreshable { await store.refresh() }
+            .navigationDestination(isPresented: $showCIDetail) {
+                if let first = store.apps.first {
+                    AppDetailView(app: first)
+                }
+            }
+            .onChange(of: store.apps.count) { _, count in
+                if count > 0,
+                   UserDefaults.standard.string(forKey: "ci_screen") == "detail-downloaded" {
+                    showCIDetail = true
+                }
+            }
             .overlay {
                 if store.apps.isEmpty {
                     if store.loading {
