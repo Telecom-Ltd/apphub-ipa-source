@@ -82,6 +82,10 @@ xcrun simctl launch "$UDID" com.jrr.apphub
 sleep 12
 xcrun simctl io "$UDID" screenshot ci-shots/me.png
 
+xcrun simctl ui "$UDID" appearance dark
+sleep 3
+xcrun simctl io "$UDID" screenshot ci-shots/me-dark.png
+
 # 下载历史页截图：ci_screen=downloads 自动打开下载页（无记录时 App 内 mock 两条展示大小/删除入口）
 xcrun simctl terminate "$UDID" com.jrr.apphub || true
 sleep 2

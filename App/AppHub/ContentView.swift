@@ -260,6 +260,19 @@ struct MeView: View {
         UserDefaults.standard.string(forKey: "ci_screen") == "downloads"
     @State private var confirmClearCache = false
 
+    /// 小胶囊选项（外观/语言统一小规格，不用大分段控件）
+    private func capsule(_ title: String, selected: Bool,
+                         action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.caption.weight(selected ? .semibold : .regular))
+                .padding(.horizontal, 10).padding(.vertical, 5)
+                .background(selected ? accent : Color.secondary.opacity(0.15), in: Capsule())
+                .foregroundStyle(selected ? .white : .primary)
+        }
+        .buttonStyle(.plain)
+    }
+
     private let tools: [(String, String)] = [
         ("TrollStore", "https://github.com/opa334/TrollStore"),
         ("AltStore", "https://altstore.io"),
@@ -335,21 +348,27 @@ struct MeView: View {
                         .padding(.vertical, 2)
                     }
                 }
-                Section(L10n.t("theme_mode")) {
-                    Picker(L10n.t("theme_mode"), selection: $store.modeRaw) {
+                Section {
+                    HStack(spacing: 8) {
+                        Text(L10n.t("theme_mode"))
+                        Spacer()
                         ForEach(ThemeMode.allCases, id: \.rawValue) { mode in
-                            Text(mode.label).tag(mode.rawValue)
+                            capsule(mode.label, selected: store.modeRaw == mode.rawValue) {
+                                store.modeRaw = mode.rawValue
+                            }
                         }
                     }
-                    .pickerStyle(.segmented)
-                }
-                Section(L10n.t("language")) {
-                    Picker(L10n.t("language"), selection: $store.langRaw) {
+                    .padding(.vertical, 1)
+                    HStack(spacing: 8) {
+                        Text(L10n.t("language"))
+                        Spacer()
                         ForEach(Lang.allCases, id: \.rawValue) { lang in
-                            Text(lang.label).tag(lang.rawValue)
+                            capsule(lang.label, selected: store.langRaw == lang.rawValue) {
+                                store.langRaw = lang.rawValue
+                            }
                         }
                     }
-                    .pickerStyle(.segmented)
+                    .padding(.vertical, 1)
                 }
                 Section(L10n.t("data_sources")) {
                     Text(L10n.t("data_sources_intro"))
