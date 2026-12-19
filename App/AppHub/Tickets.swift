@@ -572,7 +572,7 @@ struct UpdatePromptView: View {
             }
             .padding()
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.height(400), .large])
     }
 
     private func download() async {

@@ -337,6 +337,7 @@ struct MeView: View {
                         }
                         .padding(.vertical, 2)
                     }
+                    .buttonStyle(.plain)
                 }
                 Section(L10n.t("favorites")) {
                     if store.favorites.isEmpty {
