@@ -6,7 +6,7 @@ struct ContentView: View {
     @Environment(\.colorScheme) private var systemScheme
     // CI 截图开关（sim-screenshot.sh 预置 UserDefaults ci_screen=tickets）：
     // 启动直接切到「我的」页并打开工单页验收界面，正常用户不会有这个 default。
-    @State private var tab = ["tickets", "me", "about"].contains(UserDefaults.standard.string(forKey: "ci_screen") ?? "") ? 4 : 0
+    @State private var tab = ["tickets", "me", "about", "downloads"].contains(UserDefaults.standard.string(forKey: "ci_screen") ?? "") ? 4 : 0
     var body: some View {
             TabView(selection: $tab) {
             HomeView()
@@ -23,7 +23,6 @@ struct ContentView: View {
                 .tag(3)
             MeView()
                 .tabItem { Label(L10n.t("tab_me"), systemImage: "person.crop.circle.fill") }
-                .badge(store.updates.count)
                 .tag(4)
             }
             .tint(accent)
@@ -43,7 +42,7 @@ struct ContentView: View {
             await store.refresh()
             // 工单页截图时不弹更新提示，避免遮挡验收画面
             let ci = UserDefaults.standard.string(forKey: "ci_screen")
-            if ci != "tickets" && ci != "update" && ci != "about" && ci != "me" {
+            if ci != "tickets" && ci != "update" && ci != "about" && ci != "me" && ci != "downloads" {
                 await store.checkForUpdate(manual: false)
             }
         }
@@ -63,23 +62,6 @@ struct HomeView: View {
             VStack(spacing: 0) {
                 categoryChips
                 List {
-                if !store.updates.isEmpty {
-                    Section(L10n.t("updates_available")) {
-                        ForEach(store.updates) { u in
-                            if let app = store.appById(u.appId) {
-                                NavigationLink {
-                                    AppDetailView(app: app)
-                                } label: {
-                                    HStack {
-                                        Image(systemName: "arrow.up.circle.fill")
-                                            .foregroundStyle(accent)
-                                        Text("\(u.name) v\(u.oldVersion) → v\(u.newVersion)")
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
                 Section {
                     ForEach(store.filtered(query: "", category: category, sort: sort)) { app in
                         NavigationLink { AppDetailView(app: app) } label: { AppRow(app: app) }
@@ -270,43 +252,14 @@ struct NewsView: View {
 
 struct MeView: View {
     @EnvironmentObject var store: Store
-    @State private var currentIcon: String?
-    @State private var iconError = false
     // CI 截图开关 ci_screen=tickets 时自动打开工单页（见 ContentView 注释）
     @State private var showTickets =
         UserDefaults.standard.string(forKey: "ci_screen") == "tickets"
+    // CI 截图开关 ci_screen=downloads 时自动打开下载历史页
+    @State private var showDownloads =
+        UserDefaults.standard.string(forKey: "ci_screen") == "downloads"
+    @State private var confirmClearCache = false
 
-    private func iconRow(name: String?, preview: String, title: String) -> some View {
-        Button {
-            guard UIApplication.shared.supportsAlternateIcons else {
-                iconError = true
-                return
-            }
-            UIApplication.shared.setAlternateIconName(name) { error in
-                DispatchQueue.main.async {
-                    if error == nil {
-                        currentIcon = name
-                    } else {
-                        iconError = true
-                    }
-                }
-            }
-        } label: {
-            HStack(spacing: 12) {
-                if let image = ThemeImage.image(named: preview) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .frame(width: 44, height: 44)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                }
-                Text(title).foregroundStyle(.primary)
-                Spacer()
-                if currentIcon == name {
-                    Image(systemName: "checkmark").foregroundStyle(accent)
-                }
-            }
-        }
-    }
     private let tools: [(String, String)] = [
         ("TrollStore", "https://github.com/opa334/TrollStore"),
         ("AltStore", "https://altstore.io"),
@@ -331,7 +284,7 @@ struct MeView: View {
                                     .font(.system(size: 17, weight: .semibold))
                                     .foregroundStyle(.white)
                             }
-                            .frame(width: 38, height: 38)
+                            .frame(width: 34, height: 34)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(L10n.t("tickets"))
                                     .font(.body.weight(.semibold))
@@ -348,59 +301,38 @@ struct MeView: View {
                     }
                     .buttonStyle(.plain)
                 }
-                Section(L10n.t("favorites")) {
-                    if store.favorites.isEmpty {
-                        Text(L10n.t("empty")).foregroundStyle(.secondary)
-                    }
-                    ForEach(store.favorites) { fav in
-                        if let app = store.apps.first(where: { $0.bundleId == fav.bundleId }) {
-                            NavigationLink { AppDetailView(app: app) } label: { AppRow(app: app) }
-                        } else {
-                            HStack(spacing: 12) {
-                                AppIconView(url: fav.iconUrl)
-                                VStack(alignment: .leading) {
-                                    Text(fav.name).font(.body.weight(.semibold))
-                                    Text("v\(fav.version)").font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
+                Section(L10n.t("storage")) {
+                    NavigationLink {
+                        DownloadsView()
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "arrow.down.circle.fill")
+                                .font(.system(size: 20))
+                                .foregroundStyle(accent)
+                                .frame(width: 34)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(L10n.t("history"))
+                                    .foregroundStyle(.primary)
+                                Text("\(store.downloads.count) · \(formatSize(store.downloadsTotalBytes))")
+                                    .font(.caption).foregroundStyle(.secondary)
                             }
                         }
+                        .padding(.vertical, 2)
                     }
-                }
-                Section(L10n.t("recent")) {
-                    let recent = store.core.recentApps()
-                    if recent.isEmpty {
-                        Text(L10n.t("empty")).foregroundStyle(.secondary)
-                    }
-                    ForEach(recent) { app in
-                        NavigationLink { AppDetailView(app: app) } label: { AppRow(app: app) }
-                    }
-                }
-                Section(L10n.t("history")) {
-                    let history = store.core.downloadHistory()
-                    if history.isEmpty {
-                        Text(L10n.t("empty")).foregroundStyle(.secondary)
-                    }
-                    ForEach(history) { r in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("\(r.name) v\(r.version)").font(.subheadline.weight(.medium))
-                            Text("\(formatSize(r.size)) · \(formatDate(r.ts))")
+                    Button(role: .destructive) {
+                        confirmClearCache = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "trash.circle.fill")
+                                .font(.system(size: 20))
+                                .foregroundStyle(.secondary)
+                                .frame(width: 34)
+                            Text(L10n.t("clear_cache")).foregroundStyle(.primary)
+                            Spacer()
+                            Text(formatSize(store.cacheBytes))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
-                    }
-                }
-                Section(L10n.t("tools")) {
-                    ForEach(tools, id: \.0) { tool in
-                        if let url = URL(string: tool.1) {
-                            Link(destination: url) {
-                                HStack {
-                                    Text(tool.0).foregroundStyle(.primary)
-                                    Spacer()
-                                    Image(systemName: "arrow.up.right")
-                                        .font(.caption).foregroundStyle(.secondary)
-                                }
-                            }
-                        }
+                        .padding(.vertical, 2)
                     }
                 }
                 Section(L10n.t("theme_mode")) {
@@ -411,12 +343,6 @@ struct MeView: View {
                     }
                     .pickerStyle(.segmented)
                 }
-                Section(L10n.t("app_icon")) {
-                    iconRow(name: nil, preview: "icon-Main", title: L10n.t("icon_main"))
-                    iconRow(name: "AppIcon-CatSeal", preview: "icon-CatSeal", title: L10n.t("icon_catseal"))
-                    iconRow(name: "AppIcon-OrangeCat", preview: "icon-OrangeCat", title: L10n.t("icon_orangecat"))
-                    iconRow(name: "AppIcon-Paw", preview: "icon-Paw", title: L10n.t("icon_paw"))
-                }
                 Section(L10n.t("language")) {
                     Picker(L10n.t("language"), selection: $store.langRaw) {
                         ForEach(Lang.allCases, id: \.rawValue) { lang in
@@ -424,29 +350,6 @@ struct MeView: View {
                         }
                     }
                     .pickerStyle(.segmented)
-                }
-                Section(L10n.t("about")) {
-                    Button {
-                        Task { await store.checkForUpdate(manual: true) }
-                    } label: {
-                        HStack {
-                            Text(L10n.t("check_update")).foregroundStyle(.primary)
-                            Spacer()
-                            if store.checkingUpdate {
-                                ProgressView()
-                            }
-                            Text("v\(Store.currentVersion) (\(Store.currentBuild))")
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                    .disabled(store.checkingUpdate)
-                    Text(L10n.t("about_text")).font(.subheadline).foregroundStyle(.secondary)
-                    if let s = store.stats {
-                        Text("\(s.apps) \(L10n.t("apps_count")) · ↓ \(s.downloads)")
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                    Text("\(L10n.t("brand")) \(Store.currentVersion)")
-                        .font(.caption).foregroundStyle(.secondary)
                 }
                 Section(L10n.t("data_sources")) {
                     Text(L10n.t("data_sources_intro"))
@@ -485,22 +388,67 @@ struct MeView: View {
                     Text(L10n.t("disclaimer"))
                         .font(.caption).foregroundStyle(.secondary)
                 }
+                Section(L10n.t("tools")) {
+                    ForEach(tools, id: \.0) { tool in
+                        if let url = URL(string: tool.1) {
+                            Link(destination: url) {
+                                HStack {
+                                    Text(tool.0).foregroundStyle(.primary)
+                                    Spacer()
+                                    Image(systemName: "arrow.up.right")
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                }
+                Section(L10n.t("about")) {
+                    Button {
+                        Task { await store.checkForUpdate(manual: true) }
+                    } label: {
+                        HStack {
+                            Text(L10n.t("check_update")).foregroundStyle(.primary)
+                            Spacer()
+                            if store.checkingUpdate {
+                                ProgressView()
+                            }
+                            Text("v\(Store.currentVersion) (\(Store.currentBuild))")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    .disabled(store.checkingUpdate)
+                    Text(L10n.t("about_text")).font(.subheadline).foregroundStyle(.secondary)
+                    if let s = store.stats {
+                        Text("\(s.apps) \(L10n.t("apps_count")) · ↓ \(s.downloads)")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    Text("\(L10n.t("brand")) \(Store.currentVersion)")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
             }
+            .listStyle(.insetGrouped)
+            .listSectionSpacing(.compact)
+            .environment(\.defaultMinListRowHeight, 34)
             .navigationTitle(L10n.t("tab_me"))
             .navigationBarTitleDisplayMode(.inline)
             .listRowSeparatorTint(Color.primary.opacity(0.28))
             .navigationDestination(isPresented: $showTickets) { TicketsView() }
+            .navigationDestination(isPresented: $showDownloads) { DownloadsView() }
+            .confirmationDialog(L10n.t("clear_cache"), isPresented: $confirmClearCache,
+                                titleVisibility: .visible) {
+                Button(L10n.t("clear_cache"), role: .destructive) { store.clearCache() }
+                Button(L10n.t("cancel"), role: .cancel) {}
+            } message: {
+                Text(L10n.t("clear_cache_confirm"))
+            }
             .onAppear {
-                currentIcon = UIApplication.shared.alternateIconName
+                store.refreshCacheBytes()
                 // CI 截图开关 ci_screen=about 时滚到「数据来源」区块验收署名
                 if UserDefaults.standard.string(forKey: "ci_screen") == "about" {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
                         withAnimation { proxy.scrollTo("data-sources", anchor: .top) }
                     }
                 }
-            }
-            .alert(L10n.t("icon_switch_failed"), isPresented: $iconError) {
-                Button("OK", role: .cancel) {}
             }
             .alert(store.manualCheckMessage ?? "",
                    isPresented: Binding(get: { store.manualCheckMessage != nil },
@@ -511,4 +459,158 @@ struct MeView: View {
             }
         }
     }
+}
+
+/// 下载历史页：每条可左滑/编辑模式/长按删除（本地 IPA 文件 + 记录一并删），
+/// 顶部显示总占用，底部一键清空全部下载文件。
+struct DownloadsView: View {
+    @EnvironmentObject var store: Store
+    @State private var confirmClearAll = false
+    @State private var shareURL: URL?
+    // CI 截图用 mock 记录（ci_screen=downloads 且无真实记录时展示删除入口/大小，
+    // 只存在内存里，不写核心数据，正常用户不会有这个 default）
+    @State private var mockRecords: [DownloadRecord] = []
+
+    private var isMock: Bool { !mockRecords.isEmpty }
+    private var records: [DownloadRecord] { isMock ? mockRecords : store.downloads }
+    private var totalBytes: Int64 {
+        isMock ? mockRecords.reduce(0) { $0 + $1.size } : store.downloadsTotalBytes
+    }
+
+    var body: some View {
+        List {
+            if records.isEmpty {
+                ContentUnavailableView {
+                    Label(L10n.t("downloads_empty"), systemImage: "arrow.down.circle")
+                } description: {
+                    Text(L10n.t("downloads_empty_sub"))
+                }
+                .listRowSeparator(.hidden)
+            } else {
+                Section {
+                    ForEach(records) { r in
+                        row(r)
+                    }
+                    .onDelete { offsets in
+                        for i in offsets { delete(records[i]) }
+                    }
+                } header: {
+                    Text("\(L10n.t("downloads_total")) \(formatSize(totalBytes))")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                } footer: {
+                    Text(L10n.t("swipe_delete_hint"))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Section {
+                    Button(role: .destructive) {
+                        confirmClearAll = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "trash")
+                            Text(L10n.t("clear_all_downloads"))
+                            Spacer()
+                            Text(formatSize(totalBytes))
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+        }
+        .listSectionSpacing(.compact)
+        .navigationTitle(L10n.t("history"))
+        .navigationBarTitleDisplayMode(.inline)
+        .listRowSeparatorTint(Color.primary.opacity(0.28))
+        .toolbar {
+            if !records.isEmpty { EditButton() }
+        }
+        .confirmationDialog(L10n.t("clear_all_downloads"), isPresented: $confirmClearAll,
+                            titleVisibility: .visible) {
+            Button(L10n.t("clear_all_downloads"), role: .destructive) { clearAll() }
+            Button(L10n.t("cancel"), role: .cancel) {}
+        } message: {
+            Text(L10n.t("clear_all_confirm"))
+        }
+        .sheet(item: $shareURL) { url in ShareSheet(url: url) }
+        .onAppear {
+            if store.downloads.isEmpty,
+               UserDefaults.standard.string(forKey: "ci_screen") == "downloads" {
+                let now = Int64(Date().timeIntervalSince1970)
+                mockRecords = [
+                    DownloadRecord(appId: 1, name: "TrollStore", version: "2.1",
+                                   filename: "TrollStore_2.1.ipa",
+                                   size: 18 * 1_048_576, ts: now - 3600),
+                    DownloadRecord(appId: 2, name: "AltStore", version: "2.0",
+                                   filename: "AltStore_2.0.ipa",
+                                   size: 42 * 1_048_576 + 524_288, ts: now - 86400),
+                ]
+            }
+        }
+    }
+
+    private func row(_ r: DownloadRecord) -> some View {
+        let exists = isMock || store.downloadFileExists(r)
+        return HStack(spacing: 12) {
+            Image(systemName: "doc.zipper")
+                .font(.system(size: 22))
+                .foregroundStyle(exists ? accent : .secondary)
+                .frame(width: 34)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(r.name) v\(r.version)")
+                    .font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(r.filename)
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                HStack(spacing: 6) {
+                    Text("\(formatSize(r.size)) · \(formatDateTime(r.ts))")
+                        .font(.caption).foregroundStyle(.secondary)
+                    if !exists {
+                        Text(L10n.t("file_missing"))
+                            .font(.caption2.weight(.medium))
+                            .padding(.horizontal, 6).padding(.vertical, 2)
+                            .background(Color.red.opacity(0.12), in: Capsule())
+                            .foregroundStyle(.red)
+                    }
+                }
+            }
+            Spacer()
+        }
+        .padding(.vertical, 2)
+        .swipeActions(edge: .trailing) {
+            Button(role: .destructive) { delete(r) } label: {
+                Label(L10n.t("delete"), systemImage: "trash")
+            }
+        }
+        .contextMenu {
+            if exists, !isMock, let url = store.downloadFileURL(r.filename) {
+                Button {
+                    shareURL = url
+                } label: {
+                    Label(L10n.t("share"), systemImage: "square.and.arrow.up")
+                }
+            }
+            Button(role: .destructive) { delete(r) } label: {
+                Label(L10n.t("delete"), systemImage: "trash")
+            }
+        }
+    }
+
+    private func delete(_ r: DownloadRecord) {
+        if isMock {
+            mockRecords.removeAll { $0.id == r.id }
+        } else {
+            store.deleteDownload(r)
+        }
+    }
+
+    private func clearAll() {
+        if isMock {
+            mockRecords = []
+        } else {
+            store.clearAllDownloads()
+        }
+    }
+}
+
+extension URL: @retroactive Identifiable {
+    public var id: String { absoluteString }
 }

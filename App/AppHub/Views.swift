@@ -101,14 +101,6 @@ struct AppDetailView: View {
                     .buttonStyle(.borderedProminent)
                     .tint(accent)
                     .disabled(downloading)
-
-                    Button {
-                        store.toggleFavorite(app)
-                    } label: {
-                        Image(systemName: store.isFavorite(app) ? "heart.fill" : "heart")
-                            .foregroundStyle(store.isFavorite(app) ? accent : .primary)
-                    }
-                    .buttonStyle(.bordered)
                 }
                 if downloading {
                     ProgressView(value: progress.fraction).tint(accent)
@@ -161,7 +153,6 @@ struct AppDetailView: View {
         }
         .navigationTitle(app.name)
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { store.core.recordBrowse(appId: app.id) }
     }
 
     private func infoRow(_ k: String, _ v: String) -> some View {
@@ -182,6 +173,7 @@ struct AppDetailView: View {
                 try core.downloadIpa(app: app, destDir: dest.path, progress: progress)
             }.value
             downloadedURL = URL(fileURLWithPath: path)
+            store.downloads = store.core.downloadHistory()
         } catch {
             errorText = L10n.t("download_failed")
         }

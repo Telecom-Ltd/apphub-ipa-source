@@ -8,8 +8,9 @@ final class Store: ObservableObject {
     @Published var categories: [Category] = []
     @Published var news: [NewsItem] = []
     @Published var stats: Stats?
-    @Published var favorites: [Favorite] = []
-    @Published var updates: [UpdateInfo] = []
+    @Published var downloads: [DownloadRecord] = []
+    /// 可清缓存大小（图标 URLCache 磁盘 + 数据 cache.json）
+    @Published var cacheBytes: Int64 = 0
     @Published var loading = false
     @Published var errorText: String?
     // 版本更新提示
@@ -51,8 +52,8 @@ final class Store: ObservableObject {
         core = Core(dataDir: dir.path)
         L10n.lang = Lang(rawValue: langRaw) ?? .hant
         apps = core.cachedApps()
-        favorites = core.favorites()
-        updates = core.favoriteUpdates()
+        downloads = core.downloadHistory()
+        refreshCacheBytes()
     }
 
     func refresh() async {
@@ -74,22 +75,90 @@ final class Store: ObservableObject {
         } catch {
             if apps.isEmpty { errorText = L10n.t("load_failed") }
         }
-        favorites = core.favorites()
-        updates = core.favoriteUpdates()
+        downloads = core.downloadHistory()
+        refreshCacheBytes()
     }
 
     func filtered(query: String, category: String, sort: String) -> [AppItem] {
         core.search(query: query, category: category, sort: sort)
     }
 
-    func toggleFavorite(_ app: AppItem) {
-        _ = core.toggleFavorite(app: app)
-        favorites = core.favorites()
-        updates = core.favoriteUpdates()
+    // ----- 下载文件管理 -----
+    // IPA 文件都在 Documents 根目录（详情页下载与更新包同处），记录在核心 state.json。
+
+    static var documentsDir: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     }
 
-    func isFavorite(_ app: AppItem) -> Bool {
-        favorites.contains { $0.bundleId == app.bundleId }
+    /// 记录对应的本地文件 URL；文件名只取最后一截并校验仍在 Documents 内，防路径穿越。
+    func downloadFileURL(_ filename: String) -> URL? {
+        let name = (filename as NSString).lastPathComponent
+        guard !name.isEmpty, name != ".", name != ".." else { return nil }
+        let url = Store.documentsDir.appendingPathComponent(name).standardizedFileURL
+        let root = Store.documentsDir.standardizedFileURL.path
+        guard url.path.hasPrefix(root + "/") else { return nil }
+        return url
+    }
+
+    func downloadFileExists(_ record: DownloadRecord) -> Bool {
+        guard let url = downloadFileURL(record.filename) else { return false }
+        return FileManager.default.fileExists(atPath: url.path)
+    }
+
+    /// Documents 里全部 .ipa 的实际占用（含更新包等无记录文件）。
+    var downloadsTotalBytes: Int64 {
+        let fm = FileManager.default
+        guard let names = try? fm.contentsOfDirectory(atPath: Store.documentsDir.path)
+        else { return 0 }
+        var total: Int64 = 0
+        for name in names where name.lowercased().hasSuffix(".ipa") {
+            if let attrs = try? fm.attributesOfItem(
+                atPath: Store.documentsDir.appendingPathComponent(name).path),
+               let size = attrs[.size] as? NSNumber {
+                total += size.int64Value
+            }
+        }
+        return total
+    }
+
+    /// 删除一条下载：删记录；同名文件无其他记录引用时一并删本地 IPA。
+    func deleteDownload(_ record: DownloadRecord) {
+        _ = core.deleteDownload(filename: record.filename, ts: record.ts)
+        downloads = core.downloadHistory()
+        if !downloads.contains(where: { $0.filename == record.filename }),
+           let url = downloadFileURL(record.filename) {
+            try? FileManager.default.removeItem(at: url)
+        }
+        objectWillChange.send()
+    }
+
+    /// 清空全部下载：记录全清，Documents 里全部 .ipa（含更新包）一并删除。
+    func clearAllDownloads() {
+        _ = core.clearDownloads()
+        downloads = []
+        let fm = FileManager.default
+        if let names = try? fm.contentsOfDirectory(atPath: Store.documentsDir.path) {
+            for name in names where name.lowercased().hasSuffix(".ipa") {
+                if let url = downloadFileURL(name) {
+                    try? fm.removeItem(at: url)
+                }
+            }
+        }
+        objectWillChange.send()
+    }
+
+    // ----- 清除缓存 -----
+
+    func refreshCacheBytes() {
+        cacheBytes = Int64(URLCache.shared.currentDiskUsage) + core.cacheSize()
+    }
+
+    /// 清图标缓存（URLCache）+ 数据缓存（cache.json）。
+    /// 不动工单号、语言/外观等设置与下载历史/文件。
+    func clearCache() {
+        URLCache.shared.removeAllCachedResponses()
+        core.clearCache()
+        refreshCacheBytes()
     }
 
     func appById(_ id: Int64) -> AppItem? { apps.first { $0.id == id } }
@@ -146,10 +215,8 @@ final class Store: ObservableObject {
 extension AppItem: Identifiable {}
 extension Category: Identifiable { public var id: String { slug } }
 extension NewsItem: Identifiable { public var id: String { date + title } }
-extension Favorite: Identifiable { public var id: String { bundleId } }
 extension DownloadRecord: Identifiable { public var id: String { "\(ts)-\(filename)" } }
 extension SourceInfo: Identifiable { public var id: String { url } }
-extension UpdateInfo: Identifiable { public var id: String { bundleId } }
 extension Ticket: Identifiable { public var id: String { code } }
 
 func formatSize(_ bytes: Int64) -> String {
@@ -162,5 +229,11 @@ func formatSize(_ bytes: Int64) -> String {
 func formatDate(_ ts: Int64) -> String {
     let f = DateFormatter()
     f.dateFormat = "yyyy-MM-dd"
+    return f.string(from: Date(timeIntervalSince1970: TimeInterval(ts)))
+}
+
+func formatDateTime(_ ts: Int64) -> String {
+    let f = DateFormatter()
+    f.dateFormat = "yyyy-MM-dd HH:mm"
     return f.string(from: Date(timeIntervalSince1970: TimeInterval(ts)))
 }

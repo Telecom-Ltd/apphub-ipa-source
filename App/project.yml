@@ -20,8 +20,8 @@ targets:
       path: AppHub/Info.plist
       properties:
         CFBundleDisplayName: 源集
-        CFBundleShortVersionString: "2.1.1"
-        CFBundleVersion: "6"
+        CFBundleShortVersionString: "2.1.2"
+        CFBundleVersion: "7"
         UILaunchStoryboardName: ""
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
@@ -31,13 +31,11 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.jrr.apphub
-        MARKETING_VERSION: "2.1.1"
-        CURRENT_PROJECT_VERSION: "6"
+        MARKETING_VERSION: "2.1.2"
+        CURRENT_PROJECT_VERSION: "7"
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "5.0"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "AppIcon-CatSeal AppIcon-OrangeCat AppIcon-Paw"
-        ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO
         ENABLE_USER_SCRIPT_SANDBOXING: NO

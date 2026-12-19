@@ -538,6 +538,44 @@ impl Core {
         self.state.lock().unwrap().downloads.clone()
     }
 
+    /// 删除一条下载记录（按 filename+ts 精确匹配），返回是否删到了。
+    /// 本地 IPA 文件由界面层删（文件在 Documents，不归核心管）。
+    pub fn delete_download(&self, filename: String, ts: i64) -> bool {
+        let mut st = self.state.lock().unwrap();
+        let before = st.downloads.len();
+        st.downloads
+            .retain(|r| !(r.filename == filename && r.ts == ts));
+        let removed = st.downloads.len() != before;
+        if removed {
+            self.save("state.json", &*st);
+        }
+        removed
+    }
+
+    /// 清空全部下载记录，返回被清掉的文件名清单（界面层据此删本地文件）。
+    pub fn clear_downloads(&self) -> Vec<String> {
+        let mut st = self.state.lock().unwrap();
+        let names: Vec<String> = st.downloads.iter().map(|r| r.filename.clone()).collect();
+        st.downloads.clear();
+        self.save("state.json", &*st);
+        names
+    }
+
+    /// 数据缓存大小（cache.json 字节数；文件不存在为 0）。
+    pub fn cache_size(&self) -> i64 {
+        std::fs::metadata(self.dir.join("cache.json"))
+            .map(|m| m.len() as i64)
+            .unwrap_or(0)
+    }
+
+    /// 清除数据缓存：删 cache.json（下次启动/刷新重新拉取）。
+    /// 内存里已加载的数据保留到本次运行结束，避免清完列表立刻变空；
+    /// 不动 state.json（工单号、下载历史都在里面）。
+    pub fn clear_cache(&self) {
+        let _ = std::fs::remove_file(self.dir.join("cache.json"));
+        let _ = std::fs::remove_file(self.dir.join("cache.json.tmp"));
+    }
+
     /// 收藏应用是否有新版（与缓存中的最新数据比对）。
     pub fn favorite_updates(&self) -> Vec<UpdateInfo> {
         let favs = self.state.lock().unwrap().favorites.clone();
@@ -845,6 +883,40 @@ mod tests {
         assert_eq!(core.ticket_codes(), vec!["TK1", "TK2"]);
         let core2 = Core::new(dir.to_string_lossy().into_owned());
         assert_eq!(core2.ticket_codes(), vec!["TK1", "TK2"]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn delete_downloads_and_clear_cache() {
+        let dir = std::env::temp_dir().join(format!("apphub-test-dl-{}", now_ts()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(
+            dir.join("state.json"),
+            r#"{"favorites":[],"recent":[],"ticket_codes":["TK9"],"downloads":[
+                {"app_id":1,"name":"甲","version":"1.0","filename":"a.ipa","size":100,"ts":111},
+                {"app_id":2,"name":"乙","version":"2.0","filename":"b.ipa","size":200,"ts":222},
+                {"app_id":1,"name":"甲","version":"1.0","filename":"a.ipa","size":100,"ts":333}]}"#,
+        )
+        .unwrap();
+        std::fs::write(dir.join("cache.json"), r#"{"apps":[],"categories":[],"news":[],"stats":null}"#).unwrap();
+        let core = Core::new(dir.to_string_lossy().into_owned());
+        assert_eq!(core.download_history().len(), 3);
+        // 精确匹配 filename+ts，同名不同时间的记录不动
+        assert!(core.delete_download("a.ipa".into(), 111));
+        assert!(!core.delete_download("a.ipa".into(), 111));
+        assert_eq!(core.download_history().len(), 2);
+        // 清缓存只删 cache.json，不动工单号与下载历史
+        assert!(core.cache_size() > 0);
+        core.clear_cache();
+        assert_eq!(core.cache_size(), 0);
+        assert_eq!(core.ticket_codes(), vec!["TK9"]);
+        assert_eq!(core.download_history().len(), 2);
+        // 清空下载返回文件名清单且持久化
+        let names = core.clear_downloads();
+        assert_eq!(names, vec!["b.ipa", "a.ipa"]);
+        let core2 = Core::new(dir.to_string_lossy().into_owned());
+        assert!(core2.download_history().is_empty());
+        assert_eq!(core2.ticket_codes(), vec!["TK9"]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

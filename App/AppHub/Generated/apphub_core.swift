@@ -503,12 +503,35 @@ public protocol CoreProtocol : AnyObject {
      */
     func addTicketCode(code: String) 
     
+    /**
+     * 数据缓存大小（cache.json 字节数；文件不存在为 0）。
+     */
+    func cacheSize()  -> Int64
+    
     func cachedApps()  -> [AppItem]
     
     /**
      * 查询 App 最新版信息（版本更新提示用）。
      */
     func checkAppVersion() throws  -> AppVersionInfo
+    
+    /**
+     * 清除数据缓存：删 cache.json（下次启动/刷新重新拉取）。
+     * 内存里已加载的数据保留到本次运行结束，避免清完列表立刻变空；
+     * 不动 state.json（工单号、下载历史都在里面）。
+     */
+    func clearCache() 
+    
+    /**
+     * 清空全部下载记录，返回被清掉的文件名清单（界面层据此删本地文件）。
+     */
+    func clearDownloads()  -> [String]
+    
+    /**
+     * 删除一条下载记录（按 filename+ts 精确匹配），返回是否删到了。
+     * 本地 IPA 文件由界面层删（文件在 Documents，不归核心管）。
+     */
+    func deleteDownload(filename: String, ts: Int64)  -> Bool
     
     /**
      * 通用文件下载（App 更新包用）：下载 url 到 dest_dir/filename，回调进度，返回文件路径。
@@ -649,6 +672,16 @@ open func addTicketCode(code: String) {try! rustCall() {
 }
 }
     
+    /**
+     * 数据缓存大小（cache.json 字节数；文件不存在为 0）。
+     */
+open func cacheSize() -> Int64 {
+    return try!  FfiConverterInt64.lift(try! rustCall() {
+    uniffi_apphub_core_fn_method_core_cache_size(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
 open func cachedApps() -> [AppItem] {
     return try!  FfiConverterSequenceTypeAppItem.lift(try! rustCall() {
     uniffi_apphub_core_fn_method_core_cached_apps(self.uniffiClonePointer(),$0
@@ -662,6 +695,40 @@ open func cachedApps() -> [AppItem] {
 open func checkAppVersion()throws  -> AppVersionInfo {
     return try  FfiConverterTypeAppVersionInfo.lift(try rustCallWithError(FfiConverterTypeCoreError.lift) {
     uniffi_apphub_core_fn_method_core_check_app_version(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+    /**
+     * 清除数据缓存：删 cache.json（下次启动/刷新重新拉取）。
+     * 内存里已加载的数据保留到本次运行结束，避免清完列表立刻变空；
+     * 不动 state.json（工单号、下载历史都在里面）。
+     */
+open func clearCache() {try! rustCall() {
+    uniffi_apphub_core_fn_method_core_clear_cache(self.uniffiClonePointer(),$0
+    )
+}
+}
+    
+    /**
+     * 清空全部下载记录，返回被清掉的文件名清单（界面层据此删本地文件）。
+     */
+open func clearDownloads() -> [String] {
+    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+    uniffi_apphub_core_fn_method_core_clear_downloads(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+    /**
+     * 删除一条下载记录（按 filename+ts 精确匹配），返回是否删到了。
+     * 本地 IPA 文件由界面层删（文件在 Documents，不归核心管）。
+     */
+open func deleteDownload(filename: String, ts: Int64) -> Bool {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+    uniffi_apphub_core_fn_method_core_delete_download(self.uniffiClonePointer(),
+        FfiConverterString.lower(filename),
+        FfiConverterInt64.lower(ts),$0
     )
 })
 }
@@ -2439,10 +2506,22 @@ private var initializationResult: InitializationResult = {
     if (uniffi_apphub_core_checksum_method_core_add_ticket_code() != 56580) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_apphub_core_checksum_method_core_cache_size() != 2684) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_apphub_core_checksum_method_core_cached_apps() != 36102) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_apphub_core_checksum_method_core_check_app_version() != 29814) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_apphub_core_checksum_method_core_clear_cache() != 9062) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_apphub_core_checksum_method_core_clear_downloads() != 65230) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_apphub_core_checksum_method_core_delete_download() != 61875) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_apphub_core_checksum_method_core_download_file() != 38801) {

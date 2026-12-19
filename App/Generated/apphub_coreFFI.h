@@ -286,6 +286,11 @@ void*_Nonnull uniffi_apphub_core_fn_constructor_core_new(RustBuffer data_dir, Ru
 void uniffi_apphub_core_fn_method_core_add_ticket_code(void*_Nonnull ptr, RustBuffer code, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_CACHE_SIZE
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_CACHE_SIZE
+int64_t uniffi_apphub_core_fn_method_core_cache_size(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_CACHED_APPS
 #define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_CACHED_APPS
 RustBuffer uniffi_apphub_core_fn_method_core_cached_apps(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
@@ -294,6 +299,21 @@ RustBuffer uniffi_apphub_core_fn_method_core_cached_apps(void*_Nonnull ptr, Rust
 #ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_CHECK_APP_VERSION
 #define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_CHECK_APP_VERSION
 RustBuffer uniffi_apphub_core_fn_method_core_check_app_version(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_CLEAR_CACHE
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_CLEAR_CACHE
+void uniffi_apphub_core_fn_method_core_clear_cache(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_CLEAR_DOWNLOADS
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_CLEAR_DOWNLOADS
+RustBuffer uniffi_apphub_core_fn_method_core_clear_downloads(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_DELETE_DOWNLOAD
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_DELETE_DOWNLOAD
+int8_t uniffi_apphub_core_fn_method_core_delete_download(void*_Nonnull ptr, RustBuffer filename, int64_t ts, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_DOWNLOAD_FILE
@@ -682,6 +702,12 @@ uint16_t uniffi_apphub_core_checksum_method_core_add_ticket_code(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_CACHE_SIZE
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_CACHE_SIZE
+uint16_t uniffi_apphub_core_checksum_method_core_cache_size(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_CACHED_APPS
 #define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_CACHED_APPS
 uint16_t uniffi_apphub_core_checksum_method_core_cached_apps(void
@@ -691,6 +717,24 @@ uint16_t uniffi_apphub_core_checksum_method_core_cached_apps(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_CHECK_APP_VERSION
 #define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_CHECK_APP_VERSION
 uint16_t uniffi_apphub_core_checksum_method_core_check_app_version(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_CLEAR_CACHE
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_CLEAR_CACHE
+uint16_t uniffi_apphub_core_checksum_method_core_clear_cache(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_CLEAR_DOWNLOADS
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_CLEAR_DOWNLOADS
+uint16_t uniffi_apphub_core_checksum_method_core_clear_downloads(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_DELETE_DOWNLOAD
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_DELETE_DOWNLOAD
+uint16_t uniffi_apphub_core_checksum_method_core_delete_download(void
     
 );
 #endif
