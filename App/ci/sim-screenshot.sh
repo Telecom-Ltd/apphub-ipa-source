@@ -72,6 +72,15 @@ xcrun simctl launch "$UDID" com.jrr.apphub
 sleep 12
 xcrun simctl io "$UDID" screenshot ci-shots/en.png
 
+# 「我的」页截图：ci_screen=me 只切标签不打开工单，验收工单入口图标样式
+xcrun simctl terminate "$UDID" com.jrr.apphub || true
+xcrun simctl spawn "$UDID" defaults write com.jrr.apphub lang hant || true
+xcrun simctl spawn "$UDID" defaults write com.jrr.apphub ci_screen me || true
+xcrun simctl ui "$UDID" appearance light
+xcrun simctl launch "$UDID" com.jrr.apphub
+sleep 12
+xcrun simctl io "$UDID" screenshot ci-shots/me.png
+
 # 工单页截图：预置 ci_screen=tickets 后重启，App 自动切到「我的」并打开工单页
 # （语言切回繁体；接口未上线时应是空状态/重试，不许白屏）
 xcrun simctl terminate "$UDID" com.jrr.apphub || true

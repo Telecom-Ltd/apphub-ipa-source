@@ -72,7 +72,7 @@ enum L10n {
             "YuanJi is the native app for AppHub: browse, search and download IPAs, or import the source into AltStore / SideStore for auto-updates.",
         ],
         // 工单
-        "tickets": ["🎫 工單", "🎫 工单", "🎫 Tickets"],
+        "tickets": ["工單", "工单", "Tickets"],
         "tickets_sub": ["問題反饋與進度查詢", "问题反馈与进度查询", "Report issues & track progress"],
         "my_tickets": ["我的工單", "我的工单", "My Tickets"],
         "new_ticket": ["新建工單", "新建工单", "New Ticket"],

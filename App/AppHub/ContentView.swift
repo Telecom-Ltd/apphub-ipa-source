@@ -6,7 +6,7 @@ struct ContentView: View {
     @Environment(\.colorScheme) private var systemScheme
     // CI 截图开关（sim-screenshot.sh 预置 UserDefaults ci_screen=tickets）：
     // 启动直接切到「我的」页并打开工单页验收界面，正常用户不会有这个 default。
-    @State private var tab = UserDefaults.standard.string(forKey: "ci_screen") == "tickets" ? 4 : 0
+    @State private var tab = ["tickets", "me"].contains(UserDefaults.standard.string(forKey: "ci_screen") ?? "") ? 4 : 0
     var body: some View {
             TabView(selection: $tab) {
             HomeView()
@@ -315,9 +315,16 @@ struct MeView: View {
                         showTickets = true
                     } label: {
                         HStack(spacing: 12) {
-                            Text("🎫").font(.title3)
+                            // 工单入口图标：正圆低饱和深棕墨色底 + 白色描边聊天气泡（客服入口风，低调不抢眼）
+                            ZStack {
+                                Circle().fill(Color(red: 0.35, green: 0.27, blue: 0.21))
+                                Image(systemName: "bubble.left")
+                                    .font(.system(size: 17, weight: .semibold))
+                                    .foregroundStyle(.white)
+                            }
+                            .frame(width: 38, height: 38)
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(L10n.t("tickets").replacingOccurrences(of: "🎫 ", with: ""))
+                                Text(L10n.t("tickets"))
                                     .font(.body.weight(.semibold))
                                     .foregroundStyle(.primary)
                                 Text(L10n.t("tickets_sub"))
