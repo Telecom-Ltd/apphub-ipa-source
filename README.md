@@ -76,8 +76,8 @@ AppHub 是一个收集整理 iOS IPA 应用的订阅源网站，并配有原生 
 
 ## 下载安装
 
-- 最新版：**2.1.0**（未签名 IPA，最低 iOS 26）
-- 下载：[AppHub.ipa](https://github.com/Telecom-Ltd/apphub-ipa-source/releases/download/apphub-v2.0.0-38/AppHub.ipa)
+- 最新版：**2.1.1**（未签名 IPA，最低 iOS 26）
+- 下载：[AppHub.ipa](https://github.com/Telecom-Ltd/apphub-ipa-source/releases/download/apphub-v2.0.0-40/AppHub.ipa)
 - 安装：下载后用 TrollStore / AltStore / SideStore 安装。
 
 ## 技术栈
