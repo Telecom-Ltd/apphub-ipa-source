@@ -18,6 +18,7 @@ iOS IPA 订阅源网站 + 原生 App「源集」：收集整理 IPA 应用，生
 - Telegram 频道自动同步：新包自动入库，同应用只保留最新版
 - 按需缓存：下载时从源头拉取并缓存，LRU 自动清理
 - PWA：可添加到主屏幕
+- 工单系统：在线提交问题 / 建议，凭工单号查询进度与回复
 
 ## 源集 YuanJi（iOS App）
 
@@ -37,6 +38,8 @@ iOS IPA 订阅源网站 + 原生 App「源集」：收集整理 IPA 应用，生
 - 全局深色模式，跟随系统黑白，也可手动锁定
 - 图标本地缓存、数据本地缓存，离线可看
 - 3 个可爱备选图标，设置里随意切换
+- 🎫 工单：「我的」页提交问题 / 建议，查看状态徽章与回复流，追加回复；也能输入工单号添加网站上提交的工单，网站与 App 同一份数据
+- 版本更新提示：启动自动检查新版，弹窗显示更新说明，可在 App 内下载新版 IPA 并分享覆盖安装，也可跳浏览器下载；「我的 → 关于源集」可手动检查更新
 
 <p align="center">
   <img src="docs/images/yuanji-icons.jpg" width="640" alt="源集备选图标：大橘抱印、橘子猫、奶油猫爪">
@@ -52,6 +55,10 @@ iOS IPA 订阅源网站 + 原生 App「源集」：收集整理 IPA 应用，生
 - 下载：[AppHub.ipa](https://github.com/Telecom-Ltd/apphub-ipa-source/releases/download/apphub-v2.0.0-27/AppHub.ipa)
 - 安装：TrollStore / AltStore / SideStore
 
+### 热更新
+
+应用列表、分类源、资讯、工单状态等数据全部实时从网站同步：网站上新包、资讯更新、工单回复，App 下拉刷新即是最新内容，无需更新 App。App 本身有新版本时，启动会弹窗提示并显示更新说明，可直接在 App 内下载新版 IPA、分享到 TrollStore / AltStore 覆盖安装（iOS 不允许 App 在运行中替换自身程序，覆盖安装即是同类 App 的标准做法），收藏、历史与工单号都会保留。
+
 ## 技术
 
 - 网站：Python 标准库实现，无第三方依赖；SQLite 存储应用索引与统计；水墨主题界面（岁寒三友 Winter Trio）
@@ -60,9 +67,9 @@ iOS IPA 订阅源网站 + 原生 App「源集」：收集整理 IPA 应用，生
 ## 目录结构
 
 ```
-├── app.py              # 网站后端（脱敏版）
-├── front.py            # 前端反代（脱敏版）
-├── ipasite_plugin.py   # Telegram 同步插件（脱敏版）
+├── app.py              # 网站后端
+├── front.py            # 前端反代
+├── ipasite_plugin.py   # Telegram 同步插件
 ├── static/             # 网站静态资源
 ├── App/                # 源集 App（SwiftUI + Rust 核心）
 ├── docs/images/        # README 效果图

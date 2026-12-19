@@ -4,25 +4,49 @@ import UIKit
 struct ContentView: View {
     @EnvironmentObject var store: Store
     @Environment(\.colorScheme) private var systemScheme
+    // CI 截图开关（sim-screenshot.sh 预置 UserDefaults ci_screen=tickets）：
+    // 启动直接切到「我的」页并打开工单页验收界面，正常用户不会有这个 default。
+    @State private var tab = UserDefaults.standard.string(forKey: "ci_screen") == "tickets" ? 4 : 0
     var body: some View {
-            TabView {
+            TabView(selection: $tab) {
             HomeView()
                 .tabItem { Label(L10n.t("tab_home"), systemImage: "square.grid.2x2.fill") }
+                .tag(0)
             SourcesView()
                 .tabItem { Label(L10n.t("tab_sources"), systemImage: "link.circle.fill") }
+                .tag(1)
             SearchView()
                 .tabItem { Label(L10n.t("tab_search"), systemImage: "magnifyingglass") }
+                .tag(2)
             NewsView()
                 .tabItem { Label(L10n.t("tab_news"), systemImage: "newspaper.fill") }
+                .tag(3)
             MeView()
                 .tabItem { Label(L10n.t("tab_me"), systemImage: "person.crop.circle.fill") }
                 .badge(store.updates.count)
+                .tag(4)
             }
             .tint(accent)
             .environment(\.defaultMinListRowHeight, 40)
         .preferredColorScheme(store.mode == .follow ? nil
                               : (store.mode == .dark ? .dark : .light))
-        .task { await store.refresh() }
+        .sheet(isPresented: $store.showUpdate) {
+            if let info = store.updateInfo {
+                UpdatePromptView(info: info)
+            }
+        }
+        .task {
+            // CI 更新弹窗截图用 mock 数据，先弹再刷新，免得等网络
+            if UserDefaults.standard.string(forKey: "ci_screen") == "update" {
+                await store.checkForUpdate(manual: false)
+            }
+            await store.refresh()
+            // 工单页截图时不弹更新提示，避免遮挡验收画面
+            let ci = UserDefaults.standard.string(forKey: "ci_screen")
+            if ci != "tickets" && ci != "update" {
+                await store.checkForUpdate(manual: false)
+            }
+        }
     }
 }
 
@@ -240,6 +264,9 @@ struct MeView: View {
     @EnvironmentObject var store: Store
     @State private var currentIcon: String?
     @State private var iconError = false
+    // CI 截图开关 ci_screen=tickets 时自动打开工单页（见 ContentView 注释）
+    @State private var showTickets =
+        UserDefaults.standard.string(forKey: "ci_screen") == "tickets"
 
     private func iconRow(name: String?, preview: String, title: String) -> some View {
         Button {
@@ -283,6 +310,27 @@ struct MeView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    Button {
+                        showTickets = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            Text("🎫").font(.title3)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(L10n.t("tickets").replacingOccurrences(of: "🎫 ", with: ""))
+                                    .font(.body.weight(.semibold))
+                                    .foregroundStyle(.primary)
+                                Text(L10n.t("tickets_sub"))
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(.vertical, 2)
+                    }
+                }
                 Section(L10n.t("favorites")) {
                     if store.favorites.isEmpty {
                         Text(L10n.t("empty")).foregroundStyle(.secondary)
@@ -361,19 +409,40 @@ struct MeView: View {
                     .pickerStyle(.segmented)
                 }
                 Section(L10n.t("about")) {
+                    Button {
+                        Task { await store.checkForUpdate(manual: true) }
+                    } label: {
+                        HStack {
+                            Text(L10n.t("check_update")).foregroundStyle(.primary)
+                            Spacer()
+                            if store.checkingUpdate {
+                                ProgressView()
+                            }
+                            Text("v\(Store.currentVersion) (\(Store.currentBuild))")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    .disabled(store.checkingUpdate)
                     Text(L10n.t("about_text")).font(.subheadline).foregroundStyle(.secondary)
                     if let s = store.stats {
                         Text("\(s.apps) \(L10n.t("apps_count")) · ↓ \(s.downloads)")
                             .font(.caption).foregroundStyle(.secondary)
                     }
-                    Text("\(L10n.t("brand")) 2.0.2").font(.caption).foregroundStyle(.secondary)
+                    Text("\(L10n.t("brand")) \(Store.currentVersion)")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
             }
             .navigationTitle(L10n.t("tab_me"))
             .navigationBarTitleDisplayMode(.inline)
             .listRowSeparatorTint(Color.primary.opacity(0.28))
+            .navigationDestination(isPresented: $showTickets) { TicketsView() }
             .onAppear { currentIcon = UIApplication.shared.alternateIconName }
             .alert(L10n.t("icon_switch_failed"), isPresented: $iconError) {
+                Button("OK", role: .cancel) {}
+            }
+            .alert(store.manualCheckMessage ?? "",
+                   isPresented: Binding(get: { store.manualCheckMessage != nil },
+                                         set: { if !$0 { store.manualCheckMessage = nil } })) {
                 Button("OK", role: .cancel) {}
             }
             .refreshable { await store.refresh() }

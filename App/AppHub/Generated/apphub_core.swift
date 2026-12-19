@@ -498,7 +498,22 @@ fileprivate struct FfiConverterString: FfiConverter {
 
 public protocol CoreProtocol : AnyObject {
     
+    /**
+     * 把工单号存到本机（去重，新的排前面）。
+     */
+    func addTicketCode(code: String) 
+    
     func cachedApps()  -> [AppItem]
+    
+    /**
+     * 查询 App 最新版信息（版本更新提示用）。
+     */
+    func checkAppVersion() throws  -> AppVersionInfo
+    
+    /**
+     * 通用文件下载（App 更新包用）：下载 url 到 dest_dir/filename，回调进度，返回文件路径。
+     */
+    func downloadFile(url: String, filename: String, destDir: String, progress: DownloadProgress) throws  -> String
     
     func downloadHistory()  -> [DownloadRecord]
     
@@ -513,6 +528,11 @@ public protocol CoreProtocol : AnyObject {
     func favoriteUpdates()  -> [UpdateInfo]
     
     func favorites()  -> [Favorite]
+    
+    /**
+     * 按工单号拉取工单详情（含回复流）。
+     */
+    func fetchTicket(code: String) throws  -> Ticket
     
     func isFavorite(bundleId: String)  -> Bool
     
@@ -531,12 +551,28 @@ public protocol CoreProtocol : AnyObject {
     
     func refreshStats() throws  -> Stats
     
+    /**
+     * 给工单追加回复（已关闭的工单接口返回 400）。
+     */
+    func replyTicket(code: String, body: String) throws 
+    
     func search(query: String, category: String, sort: String)  -> [AppItem]
     
     /**
      * 订阅源列表：全部源 + 各分类源。
      */
     func sources()  -> [SourceInfo]
+    
+    /**
+     * 提交工单，成功返回工单号并存到本机。
+     * ticket_type: app / download / feature / other
+     */
+    func submitTicket(ticketType: String, title: String, body: String, contact: String) throws  -> String
+    
+    /**
+     * 本机保存的工单号（新提交/添加的在前）。
+     */
+    func ticketCodes()  -> [String]
     
     /**
      * 切换收藏，返回切换后是否已收藏。
@@ -603,9 +639,43 @@ public convenience init(dataDir: String) {
     
 
     
+    /**
+     * 把工单号存到本机（去重，新的排前面）。
+     */
+open func addTicketCode(code: String) {try! rustCall() {
+    uniffi_apphub_core_fn_method_core_add_ticket_code(self.uniffiClonePointer(),
+        FfiConverterString.lower(code),$0
+    )
+}
+}
+    
 open func cachedApps() -> [AppItem] {
     return try!  FfiConverterSequenceTypeAppItem.lift(try! rustCall() {
     uniffi_apphub_core_fn_method_core_cached_apps(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+    /**
+     * 查询 App 最新版信息（版本更新提示用）。
+     */
+open func checkAppVersion()throws  -> AppVersionInfo {
+    return try  FfiConverterTypeAppVersionInfo.lift(try rustCallWithError(FfiConverterTypeCoreError.lift) {
+    uniffi_apphub_core_fn_method_core_check_app_version(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+    /**
+     * 通用文件下载（App 更新包用）：下载 url 到 dest_dir/filename，回调进度，返回文件路径。
+     */
+open func downloadFile(url: String, filename: String, destDir: String, progress: DownloadProgress)throws  -> String {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeCoreError.lift) {
+    uniffi_apphub_core_fn_method_core_download_file(self.uniffiClonePointer(),
+        FfiConverterString.lower(url),
+        FfiConverterString.lower(filename),
+        FfiConverterString.lower(destDir),
+        FfiConverterCallbackInterfaceDownloadProgress.lower(progress),$0
     )
 })
 }
@@ -643,6 +713,17 @@ open func favoriteUpdates() -> [UpdateInfo] {
 open func favorites() -> [Favorite] {
     return try!  FfiConverterSequenceTypeFavorite.lift(try! rustCall() {
     uniffi_apphub_core_fn_method_core_favorites(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+    /**
+     * 按工单号拉取工单详情（含回复流）。
+     */
+open func fetchTicket(code: String)throws  -> Ticket {
+    return try  FfiConverterTypeTicket.lift(try rustCallWithError(FfiConverterTypeCoreError.lift) {
+    uniffi_apphub_core_fn_method_core_fetch_ticket(self.uniffiClonePointer(),
+        FfiConverterString.lower(code),$0
     )
 })
 }
@@ -701,6 +782,17 @@ open func refreshStats()throws  -> Stats {
 })
 }
     
+    /**
+     * 给工单追加回复（已关闭的工单接口返回 400）。
+     */
+open func replyTicket(code: String, body: String)throws  {try rustCallWithError(FfiConverterTypeCoreError.lift) {
+    uniffi_apphub_core_fn_method_core_reply_ticket(self.uniffiClonePointer(),
+        FfiConverterString.lower(code),
+        FfiConverterString.lower(body),$0
+    )
+}
+}
+    
 open func search(query: String, category: String, sort: String) -> [AppItem] {
     return try!  FfiConverterSequenceTypeAppItem.lift(try! rustCall() {
     uniffi_apphub_core_fn_method_core_search(self.uniffiClonePointer(),
@@ -717,6 +809,31 @@ open func search(query: String, category: String, sort: String) -> [AppItem] {
 open func sources() -> [SourceInfo] {
     return try!  FfiConverterSequenceTypeSourceInfo.lift(try! rustCall() {
     uniffi_apphub_core_fn_method_core_sources(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+    /**
+     * 提交工单，成功返回工单号并存到本机。
+     * ticket_type: app / download / feature / other
+     */
+open func submitTicket(ticketType: String, title: String, body: String, contact: String)throws  -> String {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeCoreError.lift) {
+    uniffi_apphub_core_fn_method_core_submit_ticket(self.uniffiClonePointer(),
+        FfiConverterString.lower(ticketType),
+        FfiConverterString.lower(title),
+        FfiConverterString.lower(body),
+        FfiConverterString.lower(contact),$0
+    )
+})
+}
+    
+    /**
+     * 本机保存的工单号（新提交/添加的在前）。
+     */
+open func ticketCodes() -> [String] {
+    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+    uniffi_apphub_core_fn_method_core_ticket_codes(self.uniffiClonePointer(),$0
     )
 })
 }
@@ -978,6 +1095,91 @@ public func FfiConverterTypeAppItem_lift(_ buf: RustBuffer) throws -> AppItem {
 #endif
 public func FfiConverterTypeAppItem_lower(_ value: AppItem) -> RustBuffer {
     return FfiConverterTypeAppItem.lower(value)
+}
+
+
+/**
+ * App 最新版信息（GET /api/app-version）。build 兼容数字或字符串。
+ */
+public struct AppVersionInfo {
+    public var version: String
+    public var build: String
+    public var url: String
+    public var notes: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(version: String, build: String, url: String, notes: String) {
+        self.version = version
+        self.build = build
+        self.url = url
+        self.notes = notes
+    }
+}
+
+
+
+extension AppVersionInfo: Equatable, Hashable {
+    public static func ==(lhs: AppVersionInfo, rhs: AppVersionInfo) -> Bool {
+        if lhs.version != rhs.version {
+            return false
+        }
+        if lhs.build != rhs.build {
+            return false
+        }
+        if lhs.url != rhs.url {
+            return false
+        }
+        if lhs.notes != rhs.notes {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(version)
+        hasher.combine(build)
+        hasher.combine(url)
+        hasher.combine(notes)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAppVersionInfo: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AppVersionInfo {
+        return
+            try AppVersionInfo(
+                version: FfiConverterString.read(from: &buf), 
+                build: FfiConverterString.read(from: &buf), 
+                url: FfiConverterString.read(from: &buf), 
+                notes: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AppVersionInfo, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.version, into: &buf)
+        FfiConverterString.write(value.build, into: &buf)
+        FfiConverterString.write(value.url, into: &buf)
+        FfiConverterString.write(value.notes, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAppVersionInfo_lift(_ buf: RustBuffer) throws -> AppVersionInfo {
+    return try FfiConverterTypeAppVersionInfo.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAppVersionInfo_lower(_ value: AppVersionInfo) -> RustBuffer {
+    return FfiConverterTypeAppVersionInfo.lower(value)
 }
 
 
@@ -1529,6 +1731,200 @@ public func FfiConverterTypeStats_lower(_ value: Stats) -> RustBuffer {
 }
 
 
+/**
+ * 工单详情（GET /api/tickets/<code>）。
+ */
+public struct Ticket {
+    public var code: String
+    public var ticketType: String
+    public var title: String
+    public var contact: String
+    public var status: String
+    public var createdAt: String
+    public var updatedAt: String
+    public var replies: [TicketReply]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(code: String, ticketType: String, title: String, contact: String, status: String, createdAt: String, updatedAt: String, replies: [TicketReply]) {
+        self.code = code
+        self.ticketType = ticketType
+        self.title = title
+        self.contact = contact
+        self.status = status
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+        self.replies = replies
+    }
+}
+
+
+
+extension Ticket: Equatable, Hashable {
+    public static func ==(lhs: Ticket, rhs: Ticket) -> Bool {
+        if lhs.code != rhs.code {
+            return false
+        }
+        if lhs.ticketType != rhs.ticketType {
+            return false
+        }
+        if lhs.title != rhs.title {
+            return false
+        }
+        if lhs.contact != rhs.contact {
+            return false
+        }
+        if lhs.status != rhs.status {
+            return false
+        }
+        if lhs.createdAt != rhs.createdAt {
+            return false
+        }
+        if lhs.updatedAt != rhs.updatedAt {
+            return false
+        }
+        if lhs.replies != rhs.replies {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(code)
+        hasher.combine(ticketType)
+        hasher.combine(title)
+        hasher.combine(contact)
+        hasher.combine(status)
+        hasher.combine(createdAt)
+        hasher.combine(updatedAt)
+        hasher.combine(replies)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTicket: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Ticket {
+        return
+            try Ticket(
+                code: FfiConverterString.read(from: &buf), 
+                ticketType: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                contact: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                createdAt: FfiConverterString.read(from: &buf), 
+                updatedAt: FfiConverterString.read(from: &buf), 
+                replies: FfiConverterSequenceTypeTicketReply.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: Ticket, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.code, into: &buf)
+        FfiConverterString.write(value.ticketType, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.contact, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterString.write(value.createdAt, into: &buf)
+        FfiConverterString.write(value.updatedAt, into: &buf)
+        FfiConverterSequenceTypeTicketReply.write(value.replies, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTicket_lift(_ buf: RustBuffer) throws -> Ticket {
+    return try FfiConverterTypeTicket.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTicket_lower(_ value: Ticket) -> RustBuffer {
+    return FfiConverterTypeTicket.lower(value)
+}
+
+
+/**
+ * 工单回复。ts 兼容接口返回的数字时间戳或字符串，统一存字符串。
+ */
+public struct TicketReply {
+    public var author: String
+    public var body: String
+    public var ts: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(author: String, body: String, ts: String) {
+        self.author = author
+        self.body = body
+        self.ts = ts
+    }
+}
+
+
+
+extension TicketReply: Equatable, Hashable {
+    public static func ==(lhs: TicketReply, rhs: TicketReply) -> Bool {
+        if lhs.author != rhs.author {
+            return false
+        }
+        if lhs.body != rhs.body {
+            return false
+        }
+        if lhs.ts != rhs.ts {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(author)
+        hasher.combine(body)
+        hasher.combine(ts)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTicketReply: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TicketReply {
+        return
+            try TicketReply(
+                author: FfiConverterString.read(from: &buf), 
+                body: FfiConverterString.read(from: &buf), 
+                ts: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: TicketReply, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.author, into: &buf)
+        FfiConverterString.write(value.body, into: &buf)
+        FfiConverterString.write(value.ts, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTicketReply_lift(_ buf: RustBuffer) throws -> TicketReply {
+    return try FfiConverterTypeTicketReply.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTicketReply_lower(_ value: TicketReply) -> RustBuffer {
+    return FfiConverterTypeTicketReply.lower(value)
+}
+
+
 public struct UpdateInfo {
     public var bundleId: String
     public var name: String
@@ -1978,6 +2374,31 @@ fileprivate struct FfiConverterSequenceTypeSourceInfo: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeTicketReply: FfiConverterRustBuffer {
+    typealias SwiftType = [TicketReply]
+
+    public static func write(_ value: [TicketReply], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeTicketReply.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [TicketReply] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [TicketReply]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeTicketReply.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeUpdateInfo: FfiConverterRustBuffer {
     typealias SwiftType = [UpdateInfo]
 
@@ -2015,7 +2436,16 @@ private var initializationResult: InitializationResult = {
     if bindings_contract_version != scaffolding_contract_version {
         return InitializationResult.contractVersionMismatch
     }
+    if (uniffi_apphub_core_checksum_method_core_add_ticket_code() != 56580) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_apphub_core_checksum_method_core_cached_apps() != 36102) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_apphub_core_checksum_method_core_check_app_version() != 29814) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_apphub_core_checksum_method_core_download_file() != 38801) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_apphub_core_checksum_method_core_download_history() != 10954) {
@@ -2028,6 +2458,9 @@ private var initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_apphub_core_checksum_method_core_favorites() != 11441) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_apphub_core_checksum_method_core_fetch_ticket() != 52984) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_apphub_core_checksum_method_core_is_favorite() != 4748) {
@@ -2051,10 +2484,19 @@ private var initializationResult: InitializationResult = {
     if (uniffi_apphub_core_checksum_method_core_refresh_stats() != 9960) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_apphub_core_checksum_method_core_reply_ticket() != 22514) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_apphub_core_checksum_method_core_search() != 54907) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_apphub_core_checksum_method_core_sources() != 40662) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_apphub_core_checksum_method_core_submit_ticket() != 35667) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_apphub_core_checksum_method_core_ticket_codes() != 2265) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_apphub_core_checksum_method_core_toggle_favorite() != 43553) {

@@ -281,9 +281,24 @@ void uniffi_apphub_core_fn_free_core(void*_Nonnull ptr, RustCallStatus *_Nonnull
 void*_Nonnull uniffi_apphub_core_fn_constructor_core_new(RustBuffer data_dir, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_ADD_TICKET_CODE
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_ADD_TICKET_CODE
+void uniffi_apphub_core_fn_method_core_add_ticket_code(void*_Nonnull ptr, RustBuffer code, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_CACHED_APPS
 #define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_CACHED_APPS
 RustBuffer uniffi_apphub_core_fn_method_core_cached_apps(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_CHECK_APP_VERSION
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_CHECK_APP_VERSION
+RustBuffer uniffi_apphub_core_fn_method_core_check_app_version(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_DOWNLOAD_FILE
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_DOWNLOAD_FILE
+RustBuffer uniffi_apphub_core_fn_method_core_download_file(void*_Nonnull ptr, RustBuffer url, RustBuffer filename, RustBuffer dest_dir, uint64_t progress, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_DOWNLOAD_HISTORY
@@ -304,6 +319,11 @@ RustBuffer uniffi_apphub_core_fn_method_core_favorite_updates(void*_Nonnull ptr,
 #ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_FAVORITES
 #define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_FAVORITES
 RustBuffer uniffi_apphub_core_fn_method_core_favorites(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_FETCH_TICKET
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_FETCH_TICKET
+RustBuffer uniffi_apphub_core_fn_method_core_fetch_ticket(void*_Nonnull ptr, RustBuffer code, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_IS_FAVORITE
@@ -341,6 +361,11 @@ RustBuffer uniffi_apphub_core_fn_method_core_refresh_news(void*_Nonnull ptr, Rus
 RustBuffer uniffi_apphub_core_fn_method_core_refresh_stats(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_REPLY_TICKET
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_REPLY_TICKET
+void uniffi_apphub_core_fn_method_core_reply_ticket(void*_Nonnull ptr, RustBuffer code, RustBuffer body, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_SEARCH
 #define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_SEARCH
 RustBuffer uniffi_apphub_core_fn_method_core_search(void*_Nonnull ptr, RustBuffer query, RustBuffer category, RustBuffer sort, RustCallStatus *_Nonnull out_status
@@ -349,6 +374,16 @@ RustBuffer uniffi_apphub_core_fn_method_core_search(void*_Nonnull ptr, RustBuffe
 #ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_SOURCES
 #define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_SOURCES
 RustBuffer uniffi_apphub_core_fn_method_core_sources(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_SUBMIT_TICKET
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_SUBMIT_TICKET
+RustBuffer uniffi_apphub_core_fn_method_core_submit_ticket(void*_Nonnull ptr, RustBuffer ticket_type, RustBuffer title, RustBuffer body, RustBuffer contact, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_TICKET_CODES
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_TICKET_CODES
+RustBuffer uniffi_apphub_core_fn_method_core_ticket_codes(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_FN_METHOD_CORE_TOGGLE_FAVORITE
@@ -641,9 +676,27 @@ void ffi_apphub_core_rust_future_free_void(uint64_t handle
 void ffi_apphub_core_rust_future_complete_void(uint64_t handle, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_ADD_TICKET_CODE
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_ADD_TICKET_CODE
+uint16_t uniffi_apphub_core_checksum_method_core_add_ticket_code(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_CACHED_APPS
 #define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_CACHED_APPS
 uint16_t uniffi_apphub_core_checksum_method_core_cached_apps(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_CHECK_APP_VERSION
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_CHECK_APP_VERSION
+uint16_t uniffi_apphub_core_checksum_method_core_check_app_version(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_DOWNLOAD_FILE
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_DOWNLOAD_FILE
+uint16_t uniffi_apphub_core_checksum_method_core_download_file(void
     
 );
 #endif
@@ -668,6 +721,12 @@ uint16_t uniffi_apphub_core_checksum_method_core_favorite_updates(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_FAVORITES
 #define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_FAVORITES
 uint16_t uniffi_apphub_core_checksum_method_core_favorites(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_FETCH_TICKET
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_FETCH_TICKET
+uint16_t uniffi_apphub_core_checksum_method_core_fetch_ticket(void
     
 );
 #endif
@@ -713,6 +772,12 @@ uint16_t uniffi_apphub_core_checksum_method_core_refresh_stats(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_REPLY_TICKET
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_REPLY_TICKET
+uint16_t uniffi_apphub_core_checksum_method_core_reply_ticket(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_SEARCH
 #define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_SEARCH
 uint16_t uniffi_apphub_core_checksum_method_core_search(void
@@ -722,6 +787,18 @@ uint16_t uniffi_apphub_core_checksum_method_core_search(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_SOURCES
 #define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_SOURCES
 uint16_t uniffi_apphub_core_checksum_method_core_sources(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_SUBMIT_TICKET
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_SUBMIT_TICKET
+uint16_t uniffi_apphub_core_checksum_method_core_submit_ticket(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_TICKET_CODES
+#define UNIFFI_FFIDEF_UNIFFI_APPHUB_CORE_CHECKSUM_METHOD_CORE_TICKET_CODES
+uint16_t uniffi_apphub_core_checksum_method_core_ticket_codes(void
     
 );
 #endif

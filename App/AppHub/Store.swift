@@ -12,6 +12,19 @@ final class Store: ObservableObject {
     @Published var updates: [UpdateInfo] = []
     @Published var loading = false
     @Published var errorText: String?
+    // 版本更新提示
+    @Published var updateInfo: AppVersionInfo?
+    @Published var showUpdate = false
+    @Published var checkingUpdate = false
+    @Published var manualCheckMessage: String?
+
+    /// 当前 App 版本（读 Bundle，不再写死）
+    static var currentVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
+    }
+    static var currentBuild: String {
+        Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0"
+    }
     @AppStorage("themeMode") var modeRaw: String = ThemeMode.follow.rawValue {
         didSet { objectWillChange.send() }
     }
@@ -80,6 +93,54 @@ final class Store: ObservableObject {
     }
 
     func appById(_ id: Int64) -> AppItem? { apps.first { $0.id == id } }
+
+    /// 检查 App 新版：启动时自动查（失败静默、同一版本点过「稍后」24 小时内不重复弹），
+    /// 「我的」页手动查则无新版/失败都给提示。
+    func checkForUpdate(manual: Bool) async {
+        // CI 截图开关（sim-screenshot.sh 预置 UserDefaults ci_screen=update）：
+        // 用 mock 数据弹更新提示验收界面，正常用户不会有这个 default。
+        if UserDefaults.standard.string(forKey: "ci_screen") == "update" {
+            updateInfo = AppVersionInfo(version: "9.9.9", build: "99",
+                                        url: "https://ipa.vrrc.ccwu.cc",
+                                        notes: L10n.t("ci_mock_notes"))
+            showUpdate = true
+            return
+        }
+        if checkingUpdate { return }
+        checkingUpdate = true
+        defer { checkingUpdate = false }
+        let core = self.core
+        do {
+            let info = try await Task.detached(priority: .userInitiated) {
+                try core.checkAppVersion()
+            }.value
+            if versionIsNewer(info.version, than: Store.currentVersion) {
+                updateInfo = info
+                if manual || !isUpdateSnoozed(version: info.version) {
+                    showUpdate = true
+                }
+            } else if manual {
+                manualCheckMessage = L10n.t("up_to_date")
+            }
+        } catch {
+            if manual { manualCheckMessage = L10n.t("load_failed") }
+        }
+    }
+
+    private func isUpdateSnoozed(version: String) -> Bool {
+        let d = UserDefaults.standard
+        guard d.string(forKey: "updateSnoozeVersion") == version else { return false }
+        return Date().timeIntervalSince1970 < d.double(forKey: "updateSnoozeUntil")
+    }
+
+    /// 「稍后」：同一版本 24 小时内不再自动弹。
+    func snoozeUpdate() {
+        guard let info = updateInfo else { return }
+        let d = UserDefaults.standard
+        d.set(info.version, forKey: "updateSnoozeVersion")
+        d.set(Date().timeIntervalSince1970 + 24 * 3600, forKey: "updateSnoozeUntil")
+        showUpdate = false
+    }
 }
 
 extension AppItem: Identifiable {}
@@ -89,6 +150,7 @@ extension Favorite: Identifiable { public var id: String { bundleId } }
 extension DownloadRecord: Identifiable { public var id: String { "\(ts)-\(filename)" } }
 extension SourceInfo: Identifiable { public var id: String { url } }
 extension UpdateInfo: Identifiable { public var id: String { bundleId } }
+extension Ticket: Identifiable { public var id: String { code } }
 
 func formatSize(_ bytes: Int64) -> String {
     let mb = Double(bytes) / 1_048_576
