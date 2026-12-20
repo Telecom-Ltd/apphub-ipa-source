@@ -32,7 +32,7 @@ struct ContentView: View {
                 if store.fabHiddenCount == 0 {
                     ticketFab
                         .padding(.trailing, 16)
-                        .padding(.bottom, 18)
+                        .padding(.bottom, 96)
                 }
             }
             .sheet(isPresented: $showTicketSheet) {
@@ -177,6 +177,12 @@ struct HomeView: View {
                 if count > 0,
                    UserDefaults.standard.string(forKey: "ci_screen") == "detail-downloaded" {
                     showCIDetail = true
+                }
+            }
+            .task {
+                if UserDefaults.standard.string(forKey: "ci_screen") == "detail-downloaded" {
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
+                    if !store.apps.isEmpty { showCIDetail = true }
                 }
             }
             .overlay {
@@ -413,6 +419,7 @@ struct MeView: View {
                         }
                         .padding(.vertical, 2)
                     }
+                    .buttonStyle(.plain)
                 }
                 Section {
                     HStack(spacing: 8) {
@@ -512,8 +519,8 @@ struct MeView: View {
                 }
             }
             .listStyle(.insetGrouped)
-            .listSectionSpacing(.compact)
-            .environment(\.defaultMinListRowHeight, 34)
+            .listSectionSpacing(10)
+            .environment(\.defaultMinListRowHeight, 30)
             .navigationTitle(L10n.t("tab_me"))
             .navigationBarTitleDisplayMode(.inline)
             .listRowSeparatorTint(Color.primary.opacity(0.28))
